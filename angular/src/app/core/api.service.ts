@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 // URL absoluta EXCLUSIVAMENTE para archivos de /uploads/ (imagenes del backend).
 // Las solicitudes de la API usan /api con el mismo origen de Angular; en desarrollo,
 // proxy.conf.json las dirige a Flask sin CORS y sin ambiguedad IPv4/IPv6.
-export const API_BASE = 'http://127.0.0.1:5000';
+export const API_BASE = '';
 const API_PATH = '/api';
 export interface Usuario { id: number; nombre: string; correo: string; rol: string; activo: boolean; }
 
