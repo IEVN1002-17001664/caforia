@@ -451,3 +451,75 @@
 .caf-tarjeta-campos input{width:100%;background:#fffefa;}
 .caf-tarjeta-rellenar{margin-top:16px;}
 @media(max-width:520px){.caf-tarjeta-simulada{padding:15px;}.caf-tarjeta-campos{grid-template-columns:1fr;}.caf-tarjeta-campos label{grid-column:1/-1;}.caf-tarjeta-visual{height:147px;padding:17px;}}
+
+/* CAFORIA: encabezado responsivo
+   Logo centrado, carrito arriba a la derecha y acciones debajo. */
+@media (max-width: 720px) {
+  .caforia-navbar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px 12px;
+  }
+
+  /* Logo centrado de verdad en todo el ancho del encabezado. */
+  .caforia-navbar nav > a {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    width: max-content;
+  }
+
+  .caforia-navbar nav > a img {
+    display: block;
+    width: auto;
+    height: 50px;
+  }
+
+  /* Conserva los enlaces originales sin cambiar inicio.html. */
+  .caforia-navbar nav > div {
+    display: contents;
+  }
+
+  .caforia-navbar nav > div > span {
+    display: none;
+  }
+
+  /* Carrito a la derecha del logo, en la primera fila. */
+  .caforia-navbar .nav-cart-button {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: max-content;
+    padding: 9px 11px;
+    gap: 5px;
+  }
+
+  .caforia-navbar .nav-cart-count {
+    position: static;
+    min-width: 22px;
+    height: 22px;
+  }
+
+  /* Iniciar sesion y acceso del personal en paralelo debajo. */
+  .caforia-navbar nav > div > a:not(.nav-cart-button),
+  .caforia-navbar nav > div > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* Cuando el usuario ya inicio sesion, Cerrar sesion va solo abajo. */
+  .caforia-navbar nav > div > button {
+    grid-column: 1 / -1;
+  }
+}
