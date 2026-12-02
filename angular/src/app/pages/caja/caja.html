@@ -1,0 +1,30 @@
+<div class="caja-pagina">
+  <header class="caja-barra"><div class="caja-wrap caja-flex">
+    <a routerLink="/" aria-label="CAFORIA - Inicio"><img src="/imagenes/logo.png" alt="CAFORIA" class="caja-logo" /></a>
+    <nav class="caja-flex"><a routerLink="/gestion">Administración</a><a routerLink="/cocina">Cocina</a><button class="caja-boton claro" type="button" (click)="cerrarSesion()">Cerrar sesión</button></nav>
+  </div></header>
+  <main class="caja-wrap">
+    <div class="caja-flex caja-titular"><div><p class="caja-etiqueta">CAFORIA · GESTIÓN DE COBROS</p><h1>Caja digital</h1><p class="caja-muted">Operaciones registradas, referencias y conciliación de pedidos para recoger.</p></div><button type="button" class="caja-boton" (click)="actualizar()" [disabled]="cargando">{{ cargando ? 'Actualizando...' : 'Actualizar operaciones' }}</button></div>
+    @if (error) { <p role="alert" class="caja-error">{{ error }}</p> }
+    @if (mensaje) { <p role="status" class="caja-exito">{{ mensaje }}</p> }
+    <div class="caja-metricas">
+      <div><span>Operaciones confirmadas</span><strong>{{ registradas.length }}</strong></div>
+      <div><span>Importe registrado</span><strong>{{ totalRegistrado | currency:'MXN':'symbol':'1.2-2' }}</strong></div>
+      <div><span>Transferencias por validar</span><strong>{{ pendientes.length }}</strong></div>
+    </div>
+    <section class="caja-seccion"><h2>Transferencias pendientes</h2>
+      @for (o of pendientes; track o.id) {
+        <article class="caja-tarjeta">
+          <div class="caja-flex"><div><strong>{{ o.folio }}</strong><p class="caja-muted">Recoge: {{ o.nombre_recoge }} · {{ o.creado_en | date:'short' }}</p></div><b>{{ o.total | currency:'MXN':'symbol':'1.2-2' }}</b></div>
+          <p class="caja-ref">Referencia: {{ o.referencia_pago }}</p>
+          <div class="caja-flex caja-acciones"><button class="caja-boton" type="button" (click)="resolver(o,'aprobar')" [disabled]="procesando">Confirmar operación y enviar a Cocina</button><button class="caja-boton claro" type="button" (click)="resolver(o,'rechazar')" [disabled]="procesando">Rechazar</button></div>
+        </article>
+      } @empty { <div class="caja-vacio">No hay transferencias pendientes.</div> }
+    </section>
+    <section class="caja-seccion"><h2>Historial de pagos</h2>
+      <div class="caja-tabla"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Método</th><th>Movimiento</th><th>Importe</th><th>Estado</th></tr></thead>
+        <tbody>@for (o of registradas; track o.id) {<tr><td><strong>{{ o.folio }}</strong></td><td>{{ o.nombre_recoge }}</td><td>{{ o.metodo_pago }}</td><td class="caja-ref">{{ o.referencia_pago }}</td><td>{{ o.total | currency:'MXN':'symbol':'1.2-2' }}</td><td><span class="caja-aprobado">Confirmado</span></td></tr>}
+        @empty {<tr><td colspan="6">Aún no hay operaciones confirmadas.</td></tr>}</tbody></table></div>
+    </section>
+  </main>
+</div>

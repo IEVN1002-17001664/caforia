@@ -1,0 +1,419 @@
+<main class="caf-op">
+  <div class="caf-cabecera">
+    <div><p class="caf-sobretitulo">CAFORIA · OPERACIÓN</p><h1>{{ titulo }}</h1>
+      <p>Una sucursal · Información guardada en Flask y MySQL cuando existe un módulo conectado.</p></div>
+    <button type="button" class="caf-btn secundario" (click)="cargar()" [disabled]="cargando">Actualizar</button>
+  </div>
+  @if (error) { <div class="caf-error" role="alert">{{ error }}</div> }
+  @if (aviso) { <div class="caf-aviso" role="status">{{ aviso }}</div> }
+  @if (cargando) { <p class="caf-cargando">Consultando MySQL...</p> }
+
+  @if (vista === 'dashboard') {
+    <div class="caf-cuadricula-4">
+      <article class="caf-metrica"><span>Ventas confirmadas del día</span><strong>{{ (resumen?.ventas || 0) | currency:'MXN' }}</strong></article>
+      <article class="caf-metrica"><span>Pedidos pagados</span><strong>{{ resumen?.pedidos ?? '—' }}</strong></article>
+      <article class="caf-metrica"><span>Utilidad estimada</span><strong>{{ (resumen?.utilidad_estimada || 0) | currency:'MXN' }}</strong></article>
+      <article class="caf-metrica"><span>Insumos en alerta</span><strong>{{ insumosEnAlerta.length }}</strong></article>
+    </div>
+      <section class="caf-tarjeta caf-alertas-panel">
+        <div class="caf-encabezado-seccion">
+          <div><h2>Solicitudes de Cocina</h2><p>Reportes reales pendientes de atención en Almacén</p></div>
+          <a class="caf-btn" routerLink="/gestion/avisos">Gestionar avisos ({{avisosActivos}})</a>
+        </div>
+        @for (i of incidencias.slice(0,3);track i.id) {
+          @if(i.estado!=='atendida'){
+            <div class="caf-fila"><span><b>#{{i.id}} · {{i.insumo||'General'}}</b> · {{i.detalle}}</span>
+            <span class="caf-estado-prioridad" [class.urgente]="i.prioridad==='urgente'">{{i.prioridad}}</span></div>
+          }
+        } @empty { <p>No hay solicitudes registradas todavía.</p> }
+      </section>
+    <section class="caf-tarjeta" aria-label="Acumulado del mes en horario de México">
+      <div class="caf-encabezado-seccion">
+        <div><h2>Acumulado del mes</h2><p>Del {{acumuladoMes?.periodo?.desde || 'inicio de mes'}} al {{acumuladoMes?.periodo?.hasta || fecha}} · Horario de México</p></div>
+        <a class="caf-btn secundario" routerLink="/gestion/dashboard-avanzado">Ver análisis y reseñas</a>
+      </div>
+      <div class="caf-cuadricula-4">
+        <article class="caf-metrica"><span>Ventas del mes</span><strong>{{(acumuladoMes?.kpis?.ventas ?? 0)|currency:'MXN'}}</strong></article>
+        <article class="caf-metrica"><span>Pedidos pagados</span><strong>{{acumuladoMes?.kpis?.pedidos_pagados ?? 0}}</strong></article>
+        <article class="caf-metrica"><span>Opiniones</span><strong>{{acumuladoMes?.kpis?.resenas ?? 0}}</strong></article>
+        <article class="caf-metrica"><span>Calificación media</span><strong>{{acumuladoMes?.kpis?.calificacion_media == null?'N/D':acumuladoMes?.kpis?.calificacion_media + ' / 5'}}</strong></article>
+      </div>
+      <div class="caf-acciones"><a routerLink="/gestion/sellos" class="caf-btn">Administrar sellos y recompensas</a><a routerLink="/gestion/corte" class="caf-btn secundario">Consultar Corte de caja</a></div>
+    </section>
+    <div class="caf-cuadricula-2">
+      <section class="caf-tarjeta"><h2>Operación</h2><div class="caf-acciones"><a routerLink="/gestion/dashboard-avanzado" class="caf-btn secundario">Analítica, clientes, DAFO y objetivos</a></div><p>Datos registrados para {{ resumen?.fecha || fecha }}.</p>
+        <p>Pedidos listos: <b>{{ resumen?.listos ?? 0 }}</b></p><p>Entregados: <b>{{ resumen?.entregados ?? 0 }}</b></p>
+        <div class="caf-acciones"><a class="caf-btn" routerLink="/gestion/reportes">Abrir reportes</a><a class="caf-btn secundario" routerLink="/cocina">Abrir Cocina</a></div>
+      </section>
+      <section class="caf-tarjeta"><h2>Alertas de inventario</h2>
+        @for (i of insumosEnAlerta;track i.id) {
+          <div class="caf-fila"><span>{{ i.nombre }}</span><b>{{ i.existencia }} {{ i.unidad }} / mín. {{ i.minimo }}</b></div>
+        } @empty { <p>No se encontraron insumos bajo el mínimo.</p> }
+        <div class="caf-acciones"><a class="caf-btn" routerLink="/gestion/inventario">Ver inventario</a></div>
+      </section>
+    </div>
+    @if (auth.tieneRol('admin')) {
+      <section class="caf-tarjeta" aria-labelledby="titulo-cancelaciones">
+        <div class="caf-encabezado-seccion">
+          <div>
+            <h2 id="titulo-cancelaciones">Cancelaciones antes de preparación</h2>
+            <p>Control administrativo solo para pedidos nuevos. Caja y Cocina conservan su operación habitual.</p>
+          </div>
+        </div>
+        @if (errorPedidos) {
+          <div class="caf-error" role="alert">No se pudieron consultar los pedidos nuevos: {{errorPedidos}}</div>
+        } @else {
+          @for (p of pedidosCancelables.slice(0, 10); track p.id) {
+            <div class="caf-fila">
+              <span><b>{{p.folio}}</b> · {{p.cliente}} · {{p.total | currency:'MXN'}} · {{p.estado_pago}}</span>
+              <button type="button" class="caf-mini caf-rojo" (click)="cancelarOrden(p)" [disabled]="guardando">Cancelar</button>
+            </div>
+          } @empty {
+            <p>No hay pedidos nuevos pendientes de cancelación.</p>
+          }
+          @if (pedidosCancelables.length > 10) {
+            <p class="caf-nota">Se muestran los 10 pedidos nuevos más recientes.</p>
+          }
+        }
+      </section>
+    }
+  }
+
+  @if (vista === 'avisos') {
+    <section class="caf-tarjeta caf-bandeja">
+      <div class="caf-encabezado-seccion">
+        <div><p class="caf-sobretitulo">CAFORIA · COMUNICACIÓN OPERATIVA</p>
+          <h2>Avisos recibidos de Cocina</h2>
+          <p>Asigna seguimiento y registra las acciones realizadas; los reportes se conservan en MySQL.</p>
+        </div>
+        <a class="caf-btn secundario" routerLink="/gestion/inventario">Ir a Inventario</a>
+      </div>
+      <div class="caf-resumen-aviso">
+        <div><strong>{{pendientesIncidencias.length}}</strong><span>Pendientes</span></div>
+        <div><strong>{{enProceso}}</strong><span>En proceso</span></div>
+        <div><strong>{{historialIncidencias.length - enProceso}}</strong><span>Atendidos</span></div>
+      </div>
+      <div class="caf-filtro-aviso">
+        <label for="filtro-avisos">Filtrar solicitudes</label>
+        <select id="filtro-avisos" [(ngModel)]="filtroAvisos">
+          <option value="todos">Todos los avisos</option>
+          <option value="pendiente">Solo pendientes</option>
+          <option value="en_proceso">En proceso</option>
+          <option value="atendida">Atendidos</option>
+        </select>
+      </div>
+      <div class="caf-tickets">
+        @for(i of avisosFiltrados;track i.id){
+          <article class="caf-ticket" [class.ticket-urgente]="i.prioridad==='urgente'">
+            <div class="caf-ticket-head">
+              <div><p class="caf-sobretitulo">REPORTE #{{i.id}} · {{i.creado_en|date:'short'}}</p>
+                <h3>{{i.insumo||'Aviso general'}} <span class="caf-estado-prioridad" [class.urgente]="i.prioridad==='urgente'">{{i.prioridad}}</span></h3>
+              </div>
+              <span class="caf-estado-pill" [class.cerrado]="i.estado==='atendida'">{{i.estado==='en_proceso'?'En proceso':i.estado==='atendida'?'Atendido':'Pendiente'}}</span>
+            </div>
+            <p class="caf-detalle-ticket">{{i.detalle}}</p>
+            <p class="caf-metadata">{{i.responsable?'Responsable: '+i.responsable:'Sin asignar'}}
+              @if(i.atendido_en){ · Cerrado {{i.atendido_en|date:'short'}} }</p>
+            @if(i.estado!=='atendida'){
+              <div class="caf-acciones">
+                @if(i.estado==='pendiente'){
+                  <button type="button" class="caf-btn secundario" (click)="iniciarAtencion(i)" [disabled]="guardando">Iniciar atención</button>
+                }
+              </div>
+              <label class="caf-nota-ticket">¿Qué se hizo para resolverlo?
+                <textarea [(ngModel)]="notasAvisos[i.id]" maxlength="500" rows="2"
+                  placeholder="Ej. Se registró una entrada de 30 huevos, se verificó la existencia y se notificó a Cocina."></textarea>
+              </label>
+              <button type="button" class="caf-btn" [disabled]="guardando || (notasAvisos[i.id]||'').trim().length<10"
+                (click)="cerrarAviso(i)">Marcar como atendido</button>
+              <p class="caf-nota">Registrar una incidencia atendida NO aumenta el inventario. Si hubo reposición, debe registrarse en Compras o Entrada de insumo.</p>
+            } @else {
+              <div class="caf-solucion"><b>Solución registrada</b><p>{{i.nota_atencion||'Aviso atendido antes de la actualización'}}</p></div>
+            }
+            @if(i.seguimiento?.length){
+              <button class="caf-mini" type="button" (click)="verHistorialAviso[i.id]=!verHistorialAviso[i.id]">
+                {{verHistorialAviso[i.id]?'Ocultar seguimiento':'Ver seguimiento ('+(i.seguimiento?.length||0)+')'}}
+              </button>
+              @if(verHistorialAviso[i.id]){
+                <ol class="caf-historial-ticket">
+                  @for(evento of (i.seguimiento || []);track evento.id){
+                    <li>{{evento.creado_en|date:'short'}} · {{evento.estado_nuevo}} · {{evento.nota}}</li>
+                  }
+                </ol>
+              }
+            }
+          </article>
+        } @empty {<p>No existen avisos con el filtro seleccionado.</p>}
+      </div>
+    </section>
+  }
+
+  @if (vista === 'inventario') {
+    <div class="caf-banner-aviso"><span><strong>Avisos de Cocina:</strong> {{avisosActivos}} requieren seguimiento</span>
+      <a class="caf-btn" routerLink="/gestion/avisos">Abrir bandeja de avisos</a></div>
+    <section class="caf-tarjeta">
+      <h2>{{ insumoForm.id ? 'Editar insumo' : 'Registrar insumo' }}</h2>
+      <div class="caf-campos">
+        <label>Nombre <input [(ngModel)]="insumoForm.nombre" placeholder="Ej. Leche entera" maxlength="100" /></label>
+        <label>Unidad <select [(ngModel)]="insumoForm.unidad"><option>g</option><option>ml</option><option>pz</option><option>kg</option><option>l</option></select></label>
+        <label>Stock mínimo <input type="number" min="0" [(ngModel)]="insumoForm.minimo" /></label>
+        <label>Contenido del paquete <input type="number" min="0.001" step="0.001" [(ngModel)]="insumoForm.cantidad_paquete" /></label>
+        <label>Precio del paquete (MXN) <input type="number" min="0" step="0.01" [(ngModel)]="insumoForm.precio_paquete" /></label>
+        <label>Proveedor <select [(ngModel)]="insumoForm.proveedor_id"><option [ngValue]="0">Sin asignar</option>
+          @for (p of proveedores;track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }</select></label>
+      </div>
+      <div class="caf-acciones"><button class="caf-btn" (click)="guardarInsumo()" [disabled]="guardando">Guardar insumo</button>
+        <button class="caf-btn secundario" (click)="nuevoInsumo()">Limpiar formulario</button></div>
+    </section>
+    <section class="caf-tarjeta"><h2>Existencias y costo unitario</h2><p>Las entradas se registran exclusivamente al recibir una orden en Compras; no hay capturas manuales.</p><div class="caf-desborde"><table><thead><tr>
+      <th>Insumo</th><th>Existencia</th><th>Mínimo</th><th>Costo unitario</th><th>Proveedor</th><th>Estado</th><th>Acciones</th>
+    </tr></thead><tbody>
+      @for (i of insumos;track i.id) {<tr>
+        <td>{{ i.nombre }}</td><td>{{ i.existencia }} {{ i.unidad }}</td><td>{{ i.minimo }}</td>
+        <td>{{ i.costo_unitario | currency:'MXN' }}</td><td>{{ i.proveedor || '—' }}</td>
+        <td><span [class.caf-rojo]="i.alerta">{{ !i.activo?'Inactivo':i.alerta?'Stock bajo':'Activo' }}</span></td>
+        <td><button class="caf-mini" (click)="editarInsumo(i)">Editar</button>
+          @if (i.activo) {
+          <button class="caf-mini caf-rojo" (click)="desactivarInsumo(i)">Desactivar</button>}
+          <button class="caf-mini caf-rojo" (click)="eliminarInsumo(i)" [disabled]="guardando">Eliminar</button>
+        </td></tr>
+      } @empty { <tr><td colspan="7">No hay insumos registrados.</td></tr> }
+    </tbody></table></div></section>
+    <section class="caf-tarjeta"><h2>Avisos recibidos de Cocina · pendientes ({{pendientesIncidencias.length}})</h2>
+      <p>Estos son los reportes de Cocina dirigidos a Almacén, guardados en MySQL. Atender no modifica automáticamente existencias.</p>
+      <div class="caf-campos"><label>Detalle<textarea [(ngModel)]="incidenciaForm.detalle" maxlength="500" placeholder="Describe el faltante"></textarea></label>
+      <label>Prioridad<select [(ngModel)]="incidenciaForm.prioridad"><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label>
+      <label>Insumo<select [(ngModel)]="incidenciaForm.insumo_id"><option [ngValue]="0">General</option>@for(i of insumos;track i.id){<option [ngValue]="i.id">{{i.nombre}}</option>}</select></label></div>
+      <button class="caf-btn" (click)="registrarIncidencia()" [disabled]="guardando">Registrar incidencia</button>
+      <div class="caf-listado">@for(i of pendientesIncidencias;track i.id){
+        <div class="caf-fila"><span><b>{{i.insumo||'General'}}</b> · {{i.detalle}} · {{i.prioridad}} · {{i.creado_en|date:'short'}}</span>
+          <a class="caf-mini" routerLink="/gestion/avisos">Abrir seguimiento</a></div>
+        } @empty { <p>Sin avisos pendientes.</p> }</div>
+        <details class="mt-4"><summary>Avisos atendidos ({{historialIncidencias.length}})</summary>
+        @for(i of historialIncidencias;track i.id){<div class="caf-fila">{{i.insumo||'General'}} · {{i.detalle}} · {{i.estado}}</div>}</details>
+    </section>
+    <section class="caf-tarjeta"><h2>Movimientos de inventario</h2>
+      <p>Bitácora de entradas, consumos y compensaciones; necesaria para auditar existencias. Puedes plegarla.</p>
+      <button class="caf-mini" (click)="verMovimientos=!verMovimientos">{{verMovimientos?'Ocultar historial':'Ver historial'}}</button>
+      @if(verMovimientos){<div class="caf-desborde"><table><thead><tr><th>Fecha</th><th>Insumo</th><th>Tipo</th><th>Cantidad</th><th>Referencia</th></tr></thead><tbody>
+      @for(m of movimientos;track m.id) {<tr><td>{{ m.creado_en | date:'short' }}</td><td>{{m.insumo}}</td><td>{{m.tipo}}</td><td>{{m.cantidad}}</td><td>{{m.referencia}}</td></tr>}
+    </tbody></table></div>}</section>
+
+  }
+
+  @if (vista === 'proveedores') {
+    <section class="caf-tarjeta"><h2>{{proveedorForm.id?'Editar proveedor':'Nuevo proveedor'}}</h2>
+      <div class="caf-campos"><label>Nombre<input [(ngModel)]="proveedorForm.nombre" maxlength="120" /></label>
+        <label>Teléfono<input [(ngModel)]="proveedorForm.telefono" maxlength="30" /></label>
+        <label>Correo<input type="email" [(ngModel)]="proveedorForm.correo" maxlength="160" /></label>
+        <label>Notas<textarea [(ngModel)]="proveedorForm.notas"></textarea></label></div>
+      <div class="caf-acciones"><button class="caf-btn" (click)="guardarProveedor()" [disabled]="guardando">Guardar proveedor</button>
+        <button class="caf-btn secundario" (click)="nuevoProveedor()">Nuevo</button></div></section>
+    <section class="caf-tarjeta"><h2>Proveedores registrados</h2><div class="caf-desborde"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      @for(p of proveedores;track p.id){<tr><td>{{p.nombre}}</td><td>{{p.telefono||'—'}}</td><td>{{p.correo||'—'}}</td><td>{{p.activo?'Activo':'Inactivo'}}</td>
+        <td><button class="caf-mini" (click)="editarProveedor(p)">Editar</button>
+        @if(p.activo){<button class="caf-mini caf-rojo" (click)="desactivarProveedor(p)">Desactivar</button>}</td></tr>}
+    </tbody></table></div></section>
+  }
+
+  @if (vista === 'compras') {
+    <section class="caf-tarjeta"><h2>Nueva orden de compra</h2>
+      <p>El inventario no aumenta hasta que la compra se registre como recibida.</p>
+      <div class="caf-campos"><label>Proveedor<select [(ngModel)]="compraProveedorId" (ngModelChange)="compraLineas=[]">
+        <option [ngValue]="0">Seleccionar proveedor</option>
+        @for(p of proveedores;track p.id){@if(p.activo){<option [ngValue]="p.id">{{p.nombre}}</option>}}
+      </select></label></div>
+      <p class="caf-nota">Puedes escribir directamente la cantidad que deseas solicitar (en la unidad indicada).</p>
+      @for(l of compraLineas;track $index;let idx=$index){
+        <div class="caf-linea"><label>Insumo<select [(ngModel)]="l.insumo_id">
+          @for(i of insumosDeProveedor;track i.id){<option [ngValue]="i.id">{{i.nombre}} ({{i.unidad}})</option>}
+        </select></label><label>Cantidad a solicitar<input type="number" min="0.001" step="0.001" inputmode="decimal" [(ngModel)]="l.cantidad" /></label>
+        <button class="caf-mini caf-rojo" (click)="eliminarLineaCompra(idx)">Quitar</button></div>
+      }
+      <div class="caf-acciones"><button class="caf-btn secundario" [disabled]="!insumosDeProveedor.length" (click)="agregarLineaCompra()">+ Agregar insumo</button>
+        <button class="caf-btn" [disabled]="guardando" (click)="crearCompra()">Crear orden</button></div>
+      <p><b>Total estimado:</b> {{importeCompra | currency:'MXN'}}</p>
+    </section>
+    <section class="caf-tarjeta"><h2>Historial de compras</h2><div class="caf-desborde"><table><thead><tr><th>#</th><th>Proveedor</th><th>Fecha</th><th>Estado</th><th>Artículos</th><th>Acción</th></tr></thead><tbody>
+      @for(c of compras;track c.id){<tr><td>{{c.id}}</td><td>{{c.proveedor}}</td><td>{{c.creado_en | date:'short'}}</td><td>{{c.estado}}</td>
+        <td>@for(l of c.items;track $index){<div>{{l.cantidad}} × {{l.nombre}}</div>}</td>
+        <td>@if(c.estado!=='recibida'){<button class="caf-mini" (click)="recibirCompra(c)">Registrar recepción</button>}</td></tr>}
+    </tbody></table></div></section>
+  }
+
+  @if (vista === 'reportes' || vista === 'corte') {
+    <section class="caf-tarjeta"><div class="caf-acciones"><label>Fecha <input type="date" [(ngModel)]="fecha" /></label>
+      <button class="caf-btn secundario" (click)="cargar()">Consultar fecha</button></div></section>
+    <div class="caf-cuadricula-4"><article class="caf-metrica"><span>Ventas</span><strong>{{(resumen?.ventas||0)|currency:'MXN'}}</strong></article>
+      <article class="caf-metrica"><span>Costo estimado</span><strong>{{(resumen?.costo||0)|currency:'MXN'}}</strong></article>
+      <article class="caf-metrica"><span>Gastos</span><strong>{{(resumen?.gastos||0)|currency:'MXN'}}</strong></article>
+      <article class="caf-metrica"><span>Utilidad estimada</span><strong>{{(resumen?.utilidad_estimada||0)|currency:'MXN'}}</strong></article></div>
+    <section class="caf-tarjeta"><h2>{{vista==='corte'?'Control de cierre de caja':'Resumen de operación'}}</h2><p>Pedidos pagados: {{resumen?.pedidos ?? 0}} · Entregados: {{resumen?.entregados ?? 0}}</p>
+      <p>Estado del corte: <strong>{{resumen?.corte?'Cerrado':'Abierto'}}</strong> · Fecha en horario de México</p>
+      <p class="caf-nota">Los totales son del día seleccionado. Para ver las ventas de todo el mes entra a Analytics y evaluación.</p>
+      @if(vista === 'corte') {<button class="caf-btn" [disabled]="!!resumen?.corte || guardando" (click)="cerrarCorte()">Registrar corte de caja</button>}
+    </section>
+    @if(vista === 'corte') {
+      <section class="caf-tarjeta"><h2>Registrar gasto del turno</h2><div class="caf-campos">
+        <label>Concepto<input [(ngModel)]="gastoForm.concepto" /></label><label>Importe MXN<input type="number" min="0.01" [(ngModel)]="gastoForm.importe" /></label></div>
+        <button class="caf-btn" (click)="guardarGasto()" [disabled]="guardando">Guardar gasto</button></section>
+    }
+    @if(vista==='reportes') {
+      <section class="caf-tarjeta"><h2>Análisis de resultados</h2>
+        <p>En Reportes puedes analizar ingresos, clientes, productos, tendencias, campañas y objetivos por periodo. El Corte de caja se utiliza únicamente para registrar el cierre diario.</p>
+        <a routerLink="/gestion/dashboard-avanzado" class="caf-btn">Abrir Dashboard analítico</a>
+      </section>
+    }
+    <p class="caf-nota">Los importes son registros internos del proyecto. La utilidad es estimada y no equivale a un estado contable certificado.</p>
+  }
+
+  @if (vista === 'usuarios') {
+    <section class="caf-tarjeta" id="formulario-usuarios">
+      <div class="caf-encabezado-seccion"><div><h2>{{usuarioForm.id ? 'Editar usuario' : 'Registrar usuario'}}</h2>
+        <p>La contraseña es obligatoria al crear una cuenta y opcional al editarla.</p></div>
+        <button class="caf-mini" type="button" (click)="nuevoUsuario()">+ Nuevo usuario</button>
+      </div>
+      <div class="caf-campos">
+        <label>Nombre completo<input [(ngModel)]="usuarioForm.nombre" maxlength="120" autocomplete="off" /></label>
+        <label>Correo electrónico<input type="email" [(ngModel)]="usuarioForm.correo" maxlength="190" autocomplete="off" /></label>
+        <label>Teléfono (opcional)<input type="tel" [(ngModel)]="usuarioForm.telefono" maxlength="20" placeholder="10 dígitos" /></label>
+        <label>{{usuarioForm.id ? 'Nueva contraseña (opcional)' : 'Contraseña inicial'}}
+          <input type="password" [(ngModel)]="usuarioForm.password" autocomplete="new-password" placeholder="Mínimo 10 caracteres, letras y números" /></label>
+        <label>Rol<select [(ngModel)]="usuarioForm.rol">
+          <option value="cliente">Cliente</option><option value="admin">Administrador</option>
+          <option value="cocina">Cocina</option><option value="almacen">Almacén</option>
+          <option value="compras">Compras</option><option value="caja">Caja</option></select></label>
+        <label>Estado<select [(ngModel)]="usuarioForm.activo"><option [ngValue]="true">Activo</option><option [ngValue]="false">Inactivo</option></select></label>
+      </div>
+      <div class="caf-acciones">
+        <button class="caf-btn" (click)="guardarUsuario()" [disabled]="guardando">{{usuarioForm.id ? 'Guardar cambios' : 'Crear cuenta'}}</button>
+        @if(usuarioForm.id){<button class="caf-btn secundario" (click)="nuevoUsuario()">Cancelar edición</button>}
+      </div>
+    </section>
+    <section class="caf-tarjeta"><h2>Usuarios y permisos</h2>
+      <p>Editar modifica datos, rol y contraseña; Desactivar conserva el historial. Eliminar solo funciona si no existen registros relacionados en MySQL.</p>
+      <div class="caf-desborde"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      @for(u of usuarios;track u.id){<tr>
+        <td><strong>{{u.nombre}}</strong></td><td>{{u.correo}}</td><td>{{u.rol}}</td>
+        <td>{{u.activo?'Activo':'Inactivo'}}</td>
+        <td class="caf-acciones-tabla">
+          <button class="caf-mini" (click)="editarUsuario(u)">Editar</button>
+          <button class="caf-mini" (click)="actualizarUsuario({id:u.id,nombre:u.nombre,correo:u.correo,telefono:u.telefono,rol:u.rol,activo:!u.activo})" [disabled]="guardando">
+            {{u.activo?'Desactivar':'Activar'}}
+          </button>
+          <button class="caf-mini caf-rojo caf-peligro" (click)="eliminarUsuario(u)" [disabled]="guardando">Eliminar</button>
+        </td>
+      </tr>} @empty{<tr><td colspan="5">Sin usuarios registrados.</td></tr>}
+      </tbody></table></div>
+    </section>
+  }
+
+  @if (vista === 'produccion') {
+    <section class="caf-tarjeta">
+      <h2>Producción de postres por lotes</h2>
+      <p>Como en V13: los ingredientes se consumen al producir un lote; cada venta posterior descuenta porciones terminadas, no los ingredientes otra vez.</p>
+      <div class="caf-campos">
+        <label>Postre<select [(ngModel)]="produccionForm.producto_id">
+          @for (p of lotes;track p.producto_id) { <option [ngValue]="p.producto_id">{{p.producto}}</option> }
+        </select></label>
+        <label>Número de lotes<input type="number" [(ngModel)]="produccionForm.lotes" min="1" max="25" step="1" /></label>
+      </div>
+      <button class="caf-btn" [disabled]="guardando || !lotes.length" (click)="producir()">Registrar producción</button>
+    </section>
+    <div class="caf-cuadricula-2">
+      @for (p of lotes;track p.producto_id) {
+        <section class="caf-tarjeta">
+          <h2>{{p.producto}}</h2>
+          <div class="caf-cuadricula-2">
+            <div class="caf-metrica"><span>Porciones disponibles</span><strong>{{p.porciones}}</strong></div>
+            <div class="caf-metrica"><span>Rendimiento por lote</span><strong>{{p.rendimiento_lote}}</strong></div>
+          </div>
+          <p>Costo por porción: <b>{{p.costo_por_porcion | currency:'MXN'}}</b></p>
+          <p>Costo del lote: <b>{{p.costo_por_lote | currency:'MXN'}}</b></p>
+        </section>
+      } @empty {<section class="caf-tarjeta"><p>No hay postres activos de producción por lotes.</p></section>}
+    </div>
+    <section class="caf-tarjeta"><h2>Historial de producción</h2>
+      <div class="caf-desborde"><table><thead><tr><th>#</th><th>Producto</th><th>Lotes</th><th>Porciones</th><th>Costo</th><th>Fecha</th></tr></thead><tbody>
+        @for (p of producciones;track p.id){<tr><td>{{p.id}}</td><td>{{p.producto}}</td><td>{{p.lotes}}</td><td>{{p.porciones}}</td><td>{{p.costo | currency:'MXN'}}</td><td>{{p.creado_en | date:'short'}}</td></tr>}
+        @empty {<tr><td colspan="6">Todavía no hay lotes registrados.</td></tr>}
+      </tbody></table></div>
+    </section>
+  }
+
+  @if (vista === 'clientes' || vista === 'sellos') {
+    <section class="caf-tarjeta"><h2>{{vista==='sellos'?'Sellos y recompensas':'Clientes y programa de sellos'}}</h2>
+      <p>Saldo calculado desde MySQL. Cada pedido pagado y entregado suma un sello (no cada artículo). Con nueve sellos, en el décimo pedido se canjea una bebida gratis. Los ajustes manuales se auditan.</p>
+      <div class="caf-desborde"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Disponibles</th><th>Ganados</th><th>Canjeados</th><th>Recompensas</th><th>Entregados / pedidos</th><th>Detalle</th></tr></thead><tbody>
+        @for (c of clientes; track c.id){<tr>
+          <td>{{c.nombre}}</td><td>{{c.correo}}</td><td><b>{{c.sellos}}</b></td><td>{{c.sellos_ganados}}</td><td>{{c.sellos_canjeados}}</td><td>{{c.canjes_realizados}}</td><td>{{c.pedidos_entregados}} / {{c.pedidos}}</td>
+          <td><button class="caf-mini" (click)="clienteExpandido=clienteExpandido===c.id?0:c.id">Movimientos</button></td></tr>
+          @if (clienteExpandido===c.id){<tr class="caf-detalle-fila"><td colspan="8">
+            <div class="caf-detalle-cliente"><b>Movimientos de {{c.nombre}}</b>
+              @for (m of c.movimientos;track m.id){<div class="caf-movimiento-compacto"><span>{{m.creado_en|date:'shortDate'}} · Pedido #{{m.pedido_id}} · {{m.tipo==='canje'?'Canje realizado':m.tipo==='reversion'?'Devolución de canje':'Sello ganado'}}</span><strong [class.caf-rojo]="m.cantidad<0">{{m.cantidad>0?'+':''}}{{m.cantidad}}</strong></div>}
+              @empty {<p>Sin movimientos de sellos.</p>}
+              <h4 class="mt-4 font-bold">Ajustes manuales auditados</h4>
+              <p>Para corregir un ajuste se crea una reversión, sin ocultar el historial ni modificar sellos ganados por compras.</p>
+              @for(a of c.ajustes||[];track a.id){
+                <div class="caf-movimiento-compacto">
+                  <span>{{a.creado_en|date:'short'}} · {{a.motivo}} {{a.revierte_id?'(reversión)':a.revertido?'(revertido)':''}}</span>
+                  <b>{{a.cantidad>0?'+':''}}{{a.cantidad}}</b>
+                  @if(!a.revierte_id && !a.revertido){
+                    <button class="caf-mini" (click)="editarAjuste(c,a)">Editar</button>
+                    <button class="caf-mini caf-rojo" (click)="revertirAjuste(c,a)">Eliminar</button>}
+                </div>
+              }
+              <div class="caf-campos mt-4">
+                <label>Sellos (+ agregar / - descontar)<input type="number" min="-50" max="50" step="1"
+                  [ngModel]="ajustesForm[c.id]?.cantidad ?? 1"
+                  (ngModelChange)="ajustesForm[c.id]={cantidad:+$event,motivo:ajustesForm[c.id]?.motivo||''}" /></label>
+                <label>Motivo del ajuste<input maxlength="240" placeholder="Ej. Corrección autorizada"
+                  [ngModel]="ajustesForm[c.id]?.motivo || ''"
+                  (ngModelChange)="ajustesForm[c.id]={cantidad:ajustesForm[c.id]?.cantidad ?? 1,motivo:$event}" /></label>
+              </div>
+              <button class="caf-btn" (click)="agregarSellosManual(c)" [disabled]="guardando">Guardar ajuste de sellos</button>
+            </div>
+          </td></tr>}
+        } @empty {<tr><td colspan="8">No hay clientes activos.</td></tr>}
+      </tbody></table></div>
+    </section>
+  }
+
+  @if (vista === 'promociones') {
+    <section class="caf-tarjeta"><h2>Nuevo cupón</h2>
+      <div class="caf-campos">
+        <label>Nombre<input [(ngModel)]="promocionForm.nombre" maxlength="60" /></label>
+        <label>Código<input [(ngModel)]="promocionForm.codigo" maxlength="16" placeholder="ANTOJO10" /></label>
+        <label>Descuento (%)<input type="number" [(ngModel)]="promocionForm.porcentaje" min="1" max="40" step="1" /></label>
+      </div>
+      <button class="caf-btn" [disabled]="guardando" (click)="guardarPromocion()">Crear cupón</button>
+    </section>
+    <section class="caf-tarjeta"><h2>Cupones registrados</h2>
+      <div class="caf-desborde"><table><thead><tr><th>Nombre</th><th>Código</th><th>Descuento</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+        @for (p of promociones;track p.id){<tr><td>{{p.nombre}}</td><td><b>{{p.codigo}}</b></td><td>{{p.porcentaje}} %</td><td>{{p.usos}}</td><td>{{p.activo?'Activo':'Pausado'}}</td>
+          <td><button class="caf-mini" (click)="editarPromocion(p)">Editar</button>
+              <button class="caf-mini" (click)="alternarPromocion(p)">{{p.activo?'Pausar':'Activar'}}</button></td></tr>}
+        @empty {<tr><td colspan="6">Todavía no hay cupones.</td></tr>}
+      </tbody></table></div>
+    </section>
+    <section class="caf-tarjeta"><h2>Registrar campaña</h2>
+      <div class="caf-campos">
+        <label>Nombre<input [(ngModel)]="campanaForm.nombre" maxlength="75" /></label>
+        <label>Canal<select [(ngModel)]="campanaForm.canal"><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>Volantes QR</option><option>Degustaciones</option><option>Otros</option></select></label>
+        <label>Presupuesto<input type="number" min="0" step="0.01" [(ngModel)]="campanaForm.presupuesto" /></label>
+        <label>Gastado<input type="number" min="0" step="0.01" [(ngModel)]="campanaForm.gastado" /></label>
+      </div>
+      <button class="caf-btn" [disabled]="guardando" (click)="guardarCampana()">Guardar campaña</button>
+    </section>
+    <section class="caf-tarjeta"><h2>Campañas y presupuesto</h2>
+      <div class="caf-desborde"><table><thead><tr><th>Campaña</th><th>Canal</th><th>Presupuesto</th><th>Gastado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+        @for (c of campanas;track c.id){<tr><td>{{c.nombre}}</td><td>{{c.canal}}</td><td>{{c.presupuesto|currency:'MXN'}}</td><td>{{c.gastado|currency:'MXN'}}</td><td>{{c.activo?'Activa':'Archivada'}}</td>
+          <td><button class="caf-mini" (click)="editarCampana(c)">Actualizar gasto</button>
+              <button class="caf-mini" (click)="alternarCampana(c)">{{c.activo?'Archivar':'Restaurar'}}</button></td></tr>}
+        @empty {<tr><td colspan="6">Sin campañas.</td></tr>}
+      </tbody></table></div>
+    </section>
+  }
+</main>
+
+<app-caforia-dialogo />

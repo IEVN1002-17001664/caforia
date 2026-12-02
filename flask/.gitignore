@@ -1,0 +1,23 @@
+
+# CAFORIA - Archivos privados
+.env
+.env.*
+!.env.example
+
+# Python y Flask
+**/.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Angular
+**/node_modules/
+**/.angular/
+**/dist/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/

@@ -1,0 +1,129 @@
+<div class="cocina-v13">
+  <header class="barra-principal">
+    <div class="contenedor barra-interior">
+      <a routerLink="/" aria-label="CAFORIA, ir al menú"><img src="/imagenes/logo.png" alt="CAFORIA" class="logo" /></a>
+      <div class="acciones-barra">
+        <span>{{ auth.usuario()?.nombre }} · Cocina</span>
+        @if (auth.tieneRol('admin')) { <a routerLink="/gestion">Administración</a> }
+        @if (auth.tieneRol('admin','caja')) { <a routerLink="/caja">Caja</a> }
+        <a routerLink="/produccion">Producción</a>
+        <button type="button" class="btn borde" (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor principal">
+    <div class="encabezado">
+      <div><p class="etiqueta">CAFORIA · OPERACIÓN</p><h1>Cocina</h1><p class="muted">Pedidos pagados, preparación y recogida con QR.</p></div>
+      <div class="cabecera-acciones">
+        <button type="button" class="btn borde" (click)="actualizar()" [disabled]="cargando">{{ cargando ? 'Actualizando...' : 'Actualizar pedidos' }}</button>
+        <button type="button" class="btn" (click)="cambiarPestana('avisos'); mostrarReporte = true">🚨 Reportar a Almacén</button>
+      </div>
+    </div>
+
+    <nav class="pestañas" aria-label="Módulos de Cocina">
+      <button [class.activa]="pestana === 'pedidos'" (click)="cambiarPestana('pedidos')">♨ Pedidos de Cocina <span>{{ pedidos.length }}</span></button>
+      <button [class.activa]="pestana === 'recetas'" (click)="cambiarPestana('recetas')">☷ Fichas de recetas</button>
+      <button [class.activa]="pestana === 'avisos'" (click)="cambiarPestana('avisos')">▤ Avisos a Almacén <span>{{ avisosPendientes.length }}</span></button>
+    </nav>
+
+    @if(error) { <div class="alerta error" role="alert">{{ error }}</div> }
+    @if(mensaje) { <div class="alerta exito" role="status">{{ mensaje }}</div> }
+
+    @if(pestana === 'pedidos') {
+      <div class="indicadores" aria-label="Resumen de pedidos por etapa">
+        <article><b>{{ nuevos.length }}</b><span>● Nuevos</span></article>
+        <article><b>{{ preparando.length }}</b><span>♨ Preparando</span></article>
+        <article><b>{{ listos.length }}</b><span>✓ Listos para recoger</span></article>
+      </div>
+      <section class="columnas" aria-label="Tablero de Cocina">
+        @for(columna of columnas;track columna.estado){
+          <section class="columna" [class.columna-lista]="columna.estado === 'Listo'">
+            <div class="columna-titulo"><h2>{{ columna.titulo }}</h2><span>{{ columna.pedidos.length }}</span></div>
+            <div class="columna-contenido">
+              @for(pedido of columna.pedidos; track pedido.id){
+                <article class="tarjeta">
+                  <div class="tarjeta-encabezado"><strong>{{ pedido.folio }}</strong><span class="estado" [class.verde]="pedido.estado === 'Listo'">{{ pedido.estado }}</span></div>
+                  <p class="recoge">Recoge: <b>{{ pedido.nombre_recoge || pedido.cliente }}</b></p>
+                  <p class="muted pequeño">{{ pedido.creado_en | date:'short' }} · {{ pedido.minutos }} minutos estimados</p>
+                  @if(pedido.telefono_contacto){<p class="muted pequeño">Contacto: {{ pedido.telefono_contacto }}</p>}
+                  <div class="productos">
+                    @for(linea of pedido.lineas;track $index){<div>{{ linea.cantidad }} × {{ linea.nombre }}</div>}
+                  </div>
+                  @if(pedido.nota_cocina){<div class="nota">📝 {{ pedido.nota_cocina }}</div>}
+                  <div class="tarjeta-pie"><span>Pago confirmado</span><b>{{ pedido.total | currency:'MXN' }}</b></div>
+                  @if(pedido.estado === 'Nuevo' || pedido.estado === 'Preparando'){
+                    <button class="btn bloque" [disabled]="procesando" (click)="avanzar(pedido)">{{ pedido.estado === 'Nuevo' ? 'Comenzar preparación' : 'Marcar como listo' }}</button>
+                  } @else {
+                    <p class="esperando">Esperando recogida. Valida el QR o la clave corta del cliente en la sección inferior.</p>
+                  }
+                </article>
+              } @empty { <div class="vacio">No hay pedidos en esta etapa.</div> }
+            </div>
+          </section>
+        }
+      </section>
+      <section class="panel-qr" aria-labelledby="titulo-qr">
+        <div class="panel-qr-titulo"><h2 id="titulo-qr">Entrega por QR o clave corta</h2><p>Escanea el QR o pide al cliente su clave de 8 caracteres. El folio del pedido no autoriza la entrega.</p></div>
+        <div class="qr-form">
+          <input id="codigo-cocina" name="codigo" [(ngModel)]="codigo" (ngModelChange)="validado=null" autocomplete="off" placeholder="Ej. K7M4-P9Q2 o CAForia:..." aria-label="QR o clave corta de recolección" (keyup.enter)="escanear()" />
+          <button type="button" class="btn" [disabled]="procesando || !codigo.trim()" (click)="escanear()">Verificar pedido</button>
+          <button type="button" class="btn borde" (click)="camaraActiva ? detenerCamara() : iniciarCamara()">{{ camaraActiva ? 'Cerrar cámara' : 'Usar cámara' }}</button>
+        </div>
+        @if(camaraActiva){<video id="caforia-lector-video" class="video" autoplay muted playsinline aria-label="Visor para escanear QR"></video>}
+        @if(errorCamara){<p class="aviso-pequeño">{{ errorCamara }}</p>}
+        @if(validado){
+          <div class="resultado-qr">
+            <b>{{ validado.folio }}</b><p>Recoge: {{ validado.nombre_recoge || validado.cliente }}</p>
+            <p>Estado: <b>{{ validado.estado }}</b> · Pago: {{ validado.estado_pago }}</p>
+            <div class="productos">@for(l of validado.lineas;track $index){<div>{{ l.cantidad }} × {{ l.nombre }}</div>}</div>
+            <button class="btn" (click)="entregar()" [disabled]="validado.estado !== 'Listo' || procesando">Confirmar entrega</button>
+            @if(validado.estado !== 'Listo'){<p class="aviso-pequeño">Solo los pedidos pagados y listos pueden entregarse.</p>}
+          </div>
+        }
+      </section>
+    }
+
+    @if(pestana === 'recetas'){
+      <section class="panel"><h2>Fichas técnicas de recetas</h2><p class="muted">Consulta las cantidades de ingredientes guardadas en MySQL. Cocina tiene acceso de lectura.</p>
+        @if(errorRecetas){<div class="alerta error">{{ errorRecetas }}</div>}
+        <label class="campo">Elegir producto
+          <select [(ngModel)]="recetaSeleccionada"><option [ngValue]="0">Seleccionar producto</option>@for(p of recetas;track p.id){<option [ngValue]="p.id">{{ p.nombre }}</option>}</select>
+        </label>
+        @if(recetaActual;as p){
+          <div class="ficha"><div class="ficha-titulo"><div><span class="etiqueta">{{ p.categoria }}</span><h3>{{ p.nombre }}</h3></div><b>{{ p.precio | currency:'MXN' }}</b></div>
+          <div class="tabla-scroll"><table><thead><tr><th>Ingrediente</th><th>Cantidad</th><th>Unidad</th></tr></thead><tbody>
+            @for(l of p.receta;track l.insumo_id){<tr><td>{{ l.nombre }}</td><td>{{ l.cantidad }}</td><td>{{ l.unidad }}</td></tr>}
+          </tbody></table></div><p class="muted">Costo calculado por receta en Flask: {{ p.costo | currency:'MXN' }}.</p></div>
+        }
+        <button class="btn borde" (click)="cargarRecetas()" [disabled]="cargandoRecetas">Actualizar recetario</button>
+      </section>
+    }
+
+    @if(pestana === 'avisos'){
+      <section class="panel">
+        <div class="titulo-fila"><div><h2>Avisos de Cocina a Almacén</h2><p class="muted">Los reportes se guardan en la tabla <code>incidencias</code>. No descuentan existencias automáticamente.</p></div>
+          <button class="btn borde" (click)="actualizarAvisos()" [disabled]="cargandoAvisos">Actualizar</button>
+        </div>
+        @if(errorAvisos){<div class="alerta error">{{ errorAvisos }}</div>}
+        <button class="btn" type="button" (click)="mostrarReporte=!mostrarReporte">{{ mostrarReporte ? 'Cerrar formulario' : 'Reportar faltante' }}</button>
+        @if(mostrarReporte){
+          <form class="formulario" (ngSubmit)="enviarReporte()">
+            <div class="campos-dos"><label class="campo">Insumo
+              <select name="insumo" [(ngModel)]="reporte.insumo_id"><option [ngValue]="0">Aviso general</option>@for(i of insumos;track i.id){@if(i.activo){<option [ngValue]="i.id">{{ i.nombre }} ({{ i.unidad }})</option>}}</select>
+            </label><label class="campo">Prioridad
+              <select name="prioridad" [(ngModel)]="reporte.prioridad"><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select>
+            </label></div>
+            <label class="campo">Descripción
+              <textarea rows="3" maxlength="500" name="detalle" [(ngModel)]="reporte.detalle" placeholder="Describe qué hace falta" required></textarea>
+            </label><button class="btn" [disabled]="reportando || !reporte.detalle.trim()" type="submit">Enviar a Almacén</button>
+          </form>
+        }
+        @if(alertasStock.length){<div class="alerta advertencia"><b>{{ alertasStock.length }} insumos en nivel mínimo</b><p>No modifica existencias; envía un aviso si requiere atención.</p>
+          <div class="etiquetas">@for(i of alertasStock;track i.id){<span>{{ i.nombre }} · {{ i.existencia }} {{ i.unidad }}</span>}</div></div>}
+        <h3 class="titulo-lista">Avisos pendientes ({{ avisosPendientes.length }})</h3>
+        <div class="avisos-lista">@for(a of avisosPendientes;track a.id){<article class="aviso"><div class="titulo-fila"><b>#{{ a.id }} · {{ a.insumo || 'Aviso general' }}</b><span class="nivel" [class.urgente]="a.prioridad === 'urgente'">{{ a.prioridad }}</span></div><p>{{ a.detalle }}</p><small>{{ a.creado_en | date:'short' }} · {{ a.estado }}</small></article>} @empty {<p class="muted">No hay avisos pendientes.</p>}</div>
+      </section>
+    }
+  </main>
+</div>

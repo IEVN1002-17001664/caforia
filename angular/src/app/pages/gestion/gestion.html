@@ -1,0 +1,259 @@
+<div class="bg-[#faf6ef] text-[#31231b]">
+
+  <main class="mx-auto max-w-7xl px-5 py-8">
+    @if (!auth.tieneRol('admin')) {
+      <section class="rounded-xl border border-[#e8d9c9] bg-white p-6">
+        <h1 class="text-xl font-bold">Área administrativa</h1>
+        <p class="mt-2 text-sm text-[#89796b]">
+          El registro de productos está reservado a administración. Los demás módulos de personal se conectarán en las siguientes etapas.
+        </p>
+      </section>
+    } @else {
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#b98958]">Catálogo e inventario</p>
+          <h1 class="mt-1 text-3xl font-extrabold">{{modoRecetas ? 'Recetario por producto' : 'Productos y catálogo'}}</h1>
+          <p class="mt-2 text-sm text-[#89796b]">Los productos y precios se consultan desde Flask y MySQL.</p>
+        </div>
+        <button type="button" *ngIf="!modoRecetas" (click)="nuevoProducto()"
+          class="rounded-lg bg-[#39281e] px-5 py-3 text-sm font-semibold text-white hover:bg-[#624633] focus:outline-none focus:ring-4 focus:ring-amber-200">
+          + Agregar producto con imagen
+        </button>
+      </div>
+
+      <div class="mb-5 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-[#e8d9c9] bg-white p-4">
+          <p class="text-xs text-[#89796b]">Productos publicados</p>
+          <p class="text-2xl font-extrabold">{{ activos }}</p>
+        </div>
+        <div class="rounded-xl border border-[#e8d9c9] bg-white p-4">
+          <p class="text-xs text-[#89796b]">Productos pendientes</p>
+          <p class="text-2xl font-extrabold">{{ inactivos }}</p>
+        </div>
+        <div class="rounded-xl border border-[#e8d9c9] bg-white p-4">
+          <p class="text-xs text-[#89796b]">Familias V13</p>
+          <p class="text-2xl font-extrabold">5</p>
+        </div>
+      </div>
+      <p class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-[#765332]">
+        Según el ajuste acordado para CAFORIA: un producto nuevo con receta válida se activa al guardarse. Si no tiene receta, permanece <b>inactivo</b>. Debe tener una receta
+        con ingredientes activos antes de publicarse. Desactivar no elimina su historial de ventas.
+      </p>
+
+      @if (error) {
+        <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{{ error }}</div>
+      }
+      @if (aviso) {
+        <div role="status" class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{{ aviso }}</div>
+      }
+
+      @if (modoRecetas) {
+        <section class="mb-6 rounded-2xl border border-[#e9ddce] bg-white p-5 shadow-sm">
+          <h2 class="text-xl font-bold">Selecciona el producto para consultar su receta</h2>
+          <p class="mt-1 text-sm text-[#89796b]">El catálogo se consulta desde MySQL. Elige un producto para ver, editar o eliminar su receta.</p>
+          <input type="search" [(ngModel)]="busquedaReceta" placeholder="Buscar por nombre" aria-label="Buscar recetas"
+                 class="mt-3 mb-4 w-full rounded-lg border border-stone-300 p-3" />
+          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            @for(p of filtradasRecetas;track p.id) {
+              <button type="button" (click)="editarProducto(p)"
+                class="rounded-xl border border-[#e9ddce] p-3 text-left hover:bg-[#f7ecdf]">
+                <b>{{p.nombre}}</b><span class="block text-xs text-[#89796b]">{{p.receta.length}} ingredientes · {{p.activo?'Publicado':'Inactivo'}}</span>
+              </button>
+            } @empty { <p>No hay recetas con ese nombre.</p> }
+          </div>
+          @if(productoOriginal && mostrarEditor) {
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7ecdf] p-3">
+              <strong>Receta seleccionada: {{productoOriginal.nombre}}</strong>
+              <button type="button" (click)="eliminarReceta(productoOriginal)" [disabled]="guardando"
+                class="rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700">Eliminar receta</button>
+            </div>
+          }
+        </section>
+      }
+
+      @if (mostrarEditor) {
+        <section class="mb-7 rounded-2xl border border-[#e9ddce] bg-white p-5 shadow-sm">
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold">{{ productoId === null ? 'Nuevo producto' : 'Editar producto y receta' }}</h2>
+            <button type="button" (click)="cancelarEdicion()" class="rounded-lg border px-4 py-2 text-sm">Cerrar</button>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div>
+              <label for="nombre" class="mb-2 block text-sm font-medium">Nombre del producto</label>
+              <input id="nombre" type="text" [(ngModel)]="formulario.nombre" maxlength="90" placeholder="Ej. Frappé de vainilla"
+                class="block w-full rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-sm focus:border-amber-600 focus:ring-amber-600" />
+            </div>
+            <div>
+              <label for="categoria" class="mb-2 block text-sm font-medium">Categoría</label>
+              <select id="categoria" [(ngModel)]="formulario.categoria"
+                class="block w-full rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-sm focus:border-amber-600 focus:ring-amber-600">
+                @for (categoria of categoriasV13; track categoria) {
+                  <option [value]="categoria">{{ categoria }}</option>
+                }
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <p class="rounded-lg bg-[#f7ecdf] px-3 py-2 text-xs text-[#78614d]">
+                Preparación: {{ esCategoriaPorLote ? 'Postre por lote: las cantidades de la receta corresponden al lote COMPLETO; CAFORIA calcula costo por porción.' : 'Producto por unidad' }}.
+                En Producción se descuentan los insumos y aumentan las porciones disponibles para vender.
+              </p>
+            </div>
+            @if (esCategoriaPorLote) {
+              <div>
+                <label for="rendimiento" class="mb-2 block text-sm font-medium">Rendimiento del lote (porciones)</label>
+                <input id="rendimiento" type="number" min="1" max="1000" step="1"
+                  [(ngModel)]="formulario.rendimiento_lote"
+                  class="block w-full rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-sm" />
+              </div>
+            }
+            <div class="md:col-span-2">
+              <label for="descripcion" class="mb-2 block text-sm font-medium">Descripción del producto</label>
+              <textarea id="descripcion" [(ngModel)]="formulario.descripcion" rows="2" maxlength="1000"
+                class="block w-full rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-sm"></textarea>
+            </div>
+            <div>
+              <label for="imagen" class="mb-2 block text-sm font-medium">
+                Fotografía {{ productoId === null ? '(obligatoria)' : '(opcional para reemplazar)' }}
+              </label>
+              <input id="imagen" type="file" accept="image/png,image/jpeg,image/webp" (change)="seleccionarImagen($event)"
+                class="block w-full cursor-pointer rounded-lg border border-stone-300 bg-stone-50 text-sm file:mr-3 file:border-0 file:bg-[#ead8c4] file:px-3 file:py-2.5 file:text-[#39281e]" />
+              <p class="mt-1 text-xs text-[#89796b]">PNG, JPG o WEBP · máximo 5 MB · mínimo 100 × 100 píxeles.</p>
+              @if (imagen) { <p class="mt-2 text-xs font-semibold">Seleccionada: {{ imagen.name }}</p> }
+            </div>
+            <div>
+              <label for="ganancia" class="mb-2 block text-sm font-medium">Porcentaje de ganancia sobre costo (%)</label>
+              <input id="ganancia" type="number" min="0" max="2000" step="0.01" [(ngModel)]="formulario.ganancia_pct"
+                class="block w-full rounded-lg border border-stone-300 bg-stone-50 p-2.5 text-sm" />
+              <p class="mt-1 text-xs text-[#89796b]">Precio = costo de receta × (1 + porcentaje / 100).</p>
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-[#eadfce] pt-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-bold">Ingredientes de la receta</h3>
+              <button type="button" (click)="mostrarSelector = !mostrarSelector"
+                class="rounded-lg border border-[#d9bfa4] bg-[#f8ecdf] px-4 py-2 text-sm font-semibold">
+                + Agregar ingrediente
+              </button>
+            </div>
+            @if (mostrarSelector) {
+              <div class="mb-4 flex flex-wrap items-end gap-3 rounded-lg bg-[#faf3ec] p-3">
+                <div class="min-w-52 flex-1">
+                  <label for="nuevoInsumo" class="mb-1 block text-xs font-semibold">Ingrediente disponible</label>
+                  <select id="nuevoInsumo" [(ngModel)]="insumoElegido"
+                    class="block w-full rounded-lg border border-stone-300 bg-white p-2.5 text-sm">
+                    <option [ngValue]="null">Seleccionar ingrediente</option>
+                    @for (insumo of opcionesDisponibles; track insumo.id) {
+                      <option [ngValue]="insumo.id">{{ insumo.nombre }} ({{ insumo.unidad }})</option>
+                    }
+                  </select>
+                </div>
+                <button type="button" (click)="agregarIngrediente()" [disabled]="insumoElegido === null"
+                  class="rounded-lg bg-[#39281e] px-4 py-2.5 text-sm text-white disabled:opacity-50">Añadir a receta</button>
+              </div>
+            }
+            @for (linea of receta; track linea.insumo_id) {
+              <div class="mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-[#eadfce] bg-[#fffdf9] p-3">
+                <div class="min-w-40 flex-1">
+                  <p class="text-sm font-semibold">{{ nombreInsumo(linea.insumo_id) }}</p>
+                  <p class="text-xs text-[#89796b]">Unidad: {{ unidadInsumo(linea.insumo_id) }}</p>
+                </div>
+                <label class="text-xs font-semibold">Cantidad
+                  <input type="number" min="0.001" step="0.001" [(ngModel)]="linea.cantidad"
+                    class="ml-2 w-28 rounded-lg border border-stone-300 p-2 text-sm" />
+                </label>
+                <button type="button" (click)="eliminarIngrediente(linea.insumo_id)"
+                  class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Quitar</button>
+              </div>
+            } @empty {
+              <p class="rounded-lg bg-[#faf3ec] p-4 text-sm text-[#89796b]">Agrega al menos un ingrediente.</p>
+            }
+          </div>
+
+          <div class="mt-5 grid gap-3 rounded-xl bg-[#f7ecdf] p-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div><p class="text-xs text-[#89796b]">Costo por unidad</p><p class="text-lg font-bold">{{ costoEstimado | currency:'MXN' }}</p></div>
+            <div><p class="text-xs text-[#89796b]">Ganancia sobre costo</p><p class="text-lg font-bold">{{ formulario.ganancia_pct }}%</p></div>
+            <div><p class="text-xs text-[#89796b]">Precio estimado</p><p class="text-lg font-bold">{{ precioEstimado | currency:'MXN' }}</p></div>
+            <div><p class="text-xs text-[#89796b]">Utilidad bruta</p><p class="text-lg font-bold">{{ utilidadEstimada | currency:'MXN' }}</p></div>
+            <div><p class="text-xs text-[#89796b]">Margen sobre venta</p><p class="text-lg font-bold">{{ margenSobreVenta | number:'1.1-2' }}%</p></div>
+          </div>
+          <p class="mt-2 text-xs text-[#89796b]">Costo = suma de cantidades × costo unitario del insumo. Precio = costo × (1 + ganancia / 100). La ganancia es un recargo sobre costo, no el margen de venta. El cálculo definitivo se realiza en Flask; no incluye gastos fijos, impuestos o comisiones.</p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button type="button" (click)="guardarProducto()" [disabled]="guardando"
+              class="rounded-lg bg-[#39281e] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
+              {{ guardando ? 'Guardando...' : (productoId === null ? 'Crear producto' : 'Guardar producto y receta') }}
+            </button>
+            <button type="button" (click)="cancelarEdicion()" class="rounded-lg border border-[#e8d9c9] px-5 py-3 text-sm">Cancelar</button>
+          </div>
+        </section>
+      }
+
+      @if (cargando) {
+        <p class="rounded-xl bg-white p-6 text-sm text-[#89796b]">Consultando productos de MySQL...</p>
+      } @else {
+        @if (!modoRecetas) {
+        <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtrar productos por estado">
+          <button type="button" (click)="filtroEstado='todos'" [attr.aria-pressed]="filtroEstado==='todos'"
+            [class.bg-amber-100]="filtroEstado==='todos'" class="rounded-xl border border-[#dfcbb7] px-4 py-2 text-sm font-bold">Todos ({{productos.length}})</button>
+          <button type="button" (click)="filtroEstado='activos'" [attr.aria-pressed]="filtroEstado==='activos'"
+            [class.bg-amber-100]="filtroEstado==='activos'" class="rounded-xl border border-[#dfcbb7] px-4 py-2 text-sm font-bold">Activos ({{activos}})</button>
+          <button type="button" (click)="filtroEstado='inactivos'" [attr.aria-pressed]="filtroEstado==='inactivos'"
+            [class.bg-amber-100]="filtroEstado==='inactivos'" class="rounded-xl border border-[#dfcbb7] px-4 py-2 text-sm font-bold">Inactivos ({{inactivos}})</button>
+        </div>
+        @for (grupo of gruposProductos; track grupo.tipo) {
+          <section class="mb-8" [attr.aria-label]="grupo.titulo">
+            <h2 class="mb-4 border-b border-[#e9ddce] pb-3 text-xl font-extrabold">{{grupo.titulo}} ({{grupo.items.length}})</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              @for (producto of grupo.items; track producto.id) {
+            <article class="overflow-hidden rounded-2xl border border-[#e9ddce] bg-white shadow-sm">
+              <div class="flex h-40 items-center justify-center bg-[#f8f1e9] p-3">
+                <img [src]="imagenProducto(producto.imagen)" [alt]="producto.nombre"
+                  class="h-full w-full object-contain" />
+              </div>
+              <div class="p-4">
+                <div class="mb-2 flex flex-wrap justify-between gap-1">
+                  <span class="rounded-full bg-[#f8ede0] px-2.5 py-1 text-xs font-medium text-[#946f52]">{{ producto.categoria }}</span>
+                  <span class="text-xs" [class.text-green-700]="producto.activo" [class.text-red-700]="!producto.activo">
+                    {{ producto.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </div>
+                <h3 class="mb-2 font-bold">{{ producto.nombre }}</h3>
+                <p class="text-xs text-[#89796b]">Costo: {{ producto.costo | currency:'MXN' }}</p>
+                <p class="my-2 text-lg font-extrabold">{{ producto.precio | currency:'MXN' }}</p>
+                <p class="mb-3 text-xs text-[#89796b]">{{ producto.receta.length }} ingredientes</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" (click)="editarProducto(producto)"
+                    class="rounded-lg border border-[#dec9b2] px-3 py-2 text-xs font-semibold">Editar receta</button>
+                  @if (producto.activo) {
+                    <button type="button" (click)="desactivarProducto(producto)"
+                      class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Desactivar</button>
+                  } @else {
+                    <button type="button" (click)="activarProducto(producto)"
+                      [disabled]="!producto.receta.length || guardando"
+                      class="rounded-lg bg-[#39281e] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">
+                      Activar
+                    </button>
+                    @if (!producto.receta.length) {
+                      <span class="self-center text-xs text-amber-800">Primero agrega ingredientes</span>
+                    }
+                  }
+                  <button type="button" (click)="eliminarProducto(producto)" [disabled]="guardando"
+                    class="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700">Eliminar</button>
+                </div>
+              </div>
+            </article>
+              } @empty {
+                <p class="rounded-xl bg-white p-6 text-sm">No hay productos en este estado.</p>
+              }
+            </div>
+          </section>
+        }
+
+        }
+      }
+    }
+  </main>
+</div>
+
+<app-caforia-dialogo />

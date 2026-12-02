@@ -1,0 +1,45 @@
+<div class="caf-shell">
+  <aside class="caf-sidebar" [class.abierta]="menuAbierto" aria-label="Navegación administrativa">
+    <a class="caf-brand" routerLink="/gestion/dashboard" (click)="menuAbierto=false">
+      <img src="/imagenes/logo.png" alt="CAFORIA" />
+      <span><strong>CAFORIA</strong><small>Centro de administración</small></span>
+    </a>
+    <div class="caf-org"><span class="caf-org-punto"></span><div><strong>Sucursal única</strong><small>Panel de operaciones</small></div></div>
+    <div class="caf-label">GESTIÓN DEL NEGOCIO</div>
+    <nav class="caf-links" aria-label="Apartados de CAFORIA">
+      @for (item of opciones; track item.id) {
+        @if (item.id !== 'ordenes') {
+          <a [routerLink]="'/gestion/' + item.id" routerLinkActive="seleccionado" [routerLinkActiveOptions]="{exact:true}" (click)="menuAbierto=false"
+             [attr.aria-label]="item.nombre" [attr.title]="item.nombre">
+            <svg class="caf-icono-svg" aria-hidden="true" viewBox="0 0 24 24"><use [attr.href]="'/icons/caforia-ui.svg#'+(item.id==='sellos'?'clientes':item.id)"></use></svg>
+            <span>{{item.nombre}}</span>
+          </a>
+        }
+      }
+      @if(auth.tieneRol('admin','caja')){
+        <div class="caf-label caf-label-operaciones">ÁREAS OPERATIVAS</div>
+        <a routerLink="/caja" routerLinkActive="seleccionado" [routerLinkActiveOptions]="{exact:true}" (click)="menuAbierto=false">
+          <svg class="caf-icono-svg" aria-hidden="true" viewBox="0 0 24 24"><use href="/icons/caforia-ui.svg#corte"></use></svg><span>Caja digital</span>
+        </a>
+        <a routerLink="/cocina" routerLinkActive="seleccionado" [routerLinkActiveOptions]="{exact:true}" (click)="menuAbierto=false">
+          <svg class="caf-icono-svg" aria-hidden="true" viewBox="0 0 24 24"><use href="/icons/caforia-ui.svg#produccion"></use></svg><span>Cocina y QR</span>
+        </a>
+      }
+    </nav>
+    <div class="caf-footer">
+      <div class="caf-avatar" aria-hidden="true">{{(auth.usuario()?.nombre||'C').slice(0,1).toUpperCase()}}</div>
+      <div class="caf-user-meta"><strong>{{auth.usuario()?.nombre}}</strong><small>{{auth.usuario()?.rol}}</small></div>
+      <button type="button" (click)="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">↪</button>
+    </div>
+  </aside>
+  <div class="caf-area">
+    <header class="caf-barra">
+      <div class="caf-barra-izq"><button class="caf-hamburguesa" type="button" (click)="menuAbierto=!menuAbierto"
+        [attr.aria-expanded]="menuAbierto" aria-label="Mostrar u ocultar secciones">☰</button>
+        <div><small>CAFORIA / GESTIÓN</small><strong>{{tituloSeccion}}</strong></div>
+      </div>
+      <div class="caf-barra-enlaces"><span class="caf-status"><i></i> Operación local</span><a routerLink="/">Ver menú</a></div>
+    </header>
+    <div class="caf-contenido"><router-outlet /></div>
+  </div>
+</div>

@@ -1,0 +1,248 @@
+<div class="pedidos-pagina">
+  <header class="pedidos-encabezado">
+    <div class="pedidos-contenedor encabezado-interior">
+      <a routerLink="/" class="marca" aria-label="CAFORIA - Volver al menú">
+        <img src="/imagenes/logo.png" alt="CAFORIA" />
+      </a>
+      <div class="acciones-cabecera">
+        <a routerLink="/" class="boton-claro">Volver al menú</a>
+        <a routerLink="/sellos" class="boton-claro">Mis sellos</a>
+        <a routerLink="/cuenta" class="boton-claro">Mi cuenta</a>
+        <button type="button" class="boton-claro" (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pedidos-contenedor pedidos-cuerpo">
+    <div class="titular">
+      <div>
+        <p class="sobretitulo">CAFORIA · PEDIDOS PARA RECOGER</p>
+        <h1>Mis pedidos</h1>
+        <p class="subtitulo">Hola, {{ auth.usuario()?.nombre }}. Sigue la preparación de tus compras y consulta tu historial.</p>
+      </div>
+      <button type="button" class="boton-marron" (click)="actualizar()" [disabled]="cargando">
+        {{ cargando ? 'Actualizando…' : 'Actualizar pedidos' }}
+      </button>
+    </div>
+
+    <section class="tarjeta-pedido" aria-label="Mis sellos CAFORIA">
+      <h2>☕ Mi tarjeta de sellos</h2>
+      <div class="resumen-fidelidad"><span>Disponibles: <b>{{sellos}}</b></span><span>Canjeados: <b>{{sellosCanjeados}}</b></span><span>Bebidas gratis: <b>{{canjesRealizados}}</b></span></div>
+      <p>Un pedido pagado y entregado = un sello. Con nueve sellos, en el décimo pedido puedes canjear una bebida gratis.</p>
+      @for (s of movimientosSellos.slice(0,5);track s.id) {
+        <p class="detalle-secundario">Pedido #{{s.pedido_id}} · {{s.tipo}} · {{s.cantidad>0?'+':''}}{{s.cantidad}} sello(s)</p>
+      }
+    </section>
+
+    @if (error) {
+      <div class="aviso-error" role="alert">{{ error }}</div>
+    }
+    @if (cargando && pedidos.length === 0) {
+      <div class="estado-vacio">Consultando tus pedidos en CAFORIA…</div>
+    } @else if (!cargando && pedidos.length === 0 && !error) {
+      <div class="estado-vacio">
+        <div class="icono-vacio">☕</div>
+        <h2>Aún no tienes pedidos</h2>
+        <p>Elige algo del menú y realiza tu primer pedido para recoger.</p>
+        <a routerLink="/" class="boton-marron enlace-boton">Explorar el menú</a>
+      </div>
+    } @else if (pedidos.length > 0) {
+      <nav class="pestanas-pedidos" aria-label="Filtrar mis pedidos">
+        <button type="button" [class.seleccionada]="seccion==='pendientes'"
+          [attr.aria-pressed]="seccion==='pendientes'" (click)="seccion='pendientes'">En curso <span>{{pendientes.length}}</span></button>
+        <button type="button" [class.seleccionada]="seccion==='entregados'"
+          [attr.aria-pressed]="seccion==='entregados'" (click)="seccion='entregados'">Entregados <span>{{entregados.length}}</span></button>
+        <button type="button" [class.seleccionada]="seccion==='cancelados'"
+          [attr.aria-pressed]="seccion==='cancelados'" (click)="seccion='cancelados'">Cancelados <span>{{cancelados.length}}</span></button>
+        <button type="button" [class.seleccionada]="seccion==='sin_resena'"
+          [attr.aria-pressed]="seccion==='sin_resena'" (click)="seccion='sin_resena'">Sin reseña
+          <span>{{resenasCargadas ? entregadosSinResena.length : '—'}}</span></button>
+      </nav>
+      @if(seccion === 'pendientes') {
+      <section aria-labelledby="titulo-activos" class="seccion-pedidos">
+        <div class="encabezado-seccion">
+          <h2 id="titulo-activos">En curso</h2>
+          <span class="contador">{{ pendientes.length }} pedidos</span>
+        </div>
+
+        @for (pedido of pendientes; track pedido.id) {
+          <article class="tarjeta-pedido">
+            <div class="cabecera-pedido">
+              <div>
+                <p class="folio">{{ pedido.folio }}</p>
+                <p class="fecha">Pedido #{{ pedido.id }} · {{ pedido.creado_en | date:'dd/MM/yyyy, h:mm a' }}</p>
+              </div>
+              <span class="estado"
+                [class.estado-listo]="pedido.estado === 'Listo'"
+                [class.estado-preparando]="pedido.estado === 'Preparando'"
+                [class.estado-pendiente]="!pagoConfirmado(pedido)">
+                {{ estadoVisible(pedido) }}
+              </span>
+            </div>
+
+            @if (pagoConfirmado(pedido)) {
+              <div class="linea-tiempo" aria-label="Avance de preparación">
+                @for (etapa of etapas; track etapa; let i = $index) {
+                  <div class="paso" [class.paso-completado]="etapaIndice(pedido.estado) >= i">
+                    <span class="circulo">{{ i + 1 }}</span>
+                    <span>{{ etapa }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="aviso-espera">El pedido todavía no tiene un pago confirmado y no debe pasar a cocina.</div>
+            }
+
+            <div class="detalle-contenido">
+              <div class="detalle">
+                <h3>Tu compra</h3>
+                @for (linea of pedido.lineas; track $index) {
+                  <div class="linea-producto">
+                    <span>{{ linea.cantidad }} × {{ linea.nombre }}</span>
+                    <span>{{ linea.cantidad * linea.precio | currency:'MXN':'symbol':'1.2-2' }}</span>
+                  </div>
+                }
+                <div class="total-pedido"><span>Total</span><strong>{{ pedido.total | currency:'MXN':'symbol':'1.2-2' }}</strong></div>
+                <p class="detalle-secundario">Pago: {{ pedido.metodo_pago || 'Pendiente de confirmación' }}</p>
+                <p class="detalle-secundario">Sucursal: CAFORIA · Sucursal única</p>
+                @if(puedeCancelar(pedido)) {
+                  <button type="button" class="boton-claro" [disabled]="!!cancelando"
+                    (click)="cancelarPedido(pedido)" aria-label="Cancelar este pedido">Cancelar pedido</button>
+                  <small>Solo antes de que Cocina empiece la preparación.</small>
+                }
+              </div>
+
+              @if (mostrarCodigo(pedido)) {
+                <div class="panel-qr">
+                  <h3>QR de recolección</h3>
+                  <p class="texto-qr">
+                    @if (pedido.estado === 'Listo') {
+                      ¡Tu pedido está listo! Presenta este QR al personal al recogerlo.
+                    } @else {
+                      Guarda este QR. Preséntalo cuando tu pedido aparezca como «Listo».
+                    }
+                  </p>
+                  <img class="imagen-qr" [src]="pedido.qr" [alt]="'Código QR de recolección del pedido ' + pedido.folio" />
+                  <p class="etiqueta-codigo">Clave corta de recogida</p>
+                  <div class="clave-fila">
+                    <code class="clave-recoleccion" [attr.aria-label]="'Clave de recogida ' + pedido.clave_recoleccion">{{ pedido.clave_recoleccion }}</code>
+                    <button type="button" class="boton-claro copiar-clave" (click)="copiarClave(pedido.clave_recoleccion || '')" [disabled]="!pedido.clave_recoleccion">
+                      {{ claveCopiada === pedido.clave_recoleccion ? 'Copiada' : 'Copiar clave' }}
+                    </button>
+                  </div>
+                  <p class="texto-qr ayuda-clave">Si no puedes escanear el QR, dicta esta clave al personal de Cocina.</p>
+                  @if (avisoCopia) { <p class="texto-qr">{{ avisoCopia }}</p> }
+                </div>
+              }
+            </div>
+          </article>
+        } @empty {
+          <div class="aviso-sin-activos">No tienes pedidos en preparación ni pendientes de recoger.</div>
+        }
+      </section>
+
+      }
+      @if(seccion === 'entregados' || seccion === 'sin_resena') {
+      <section aria-labelledby="titulo-historial" class="seccion-pedidos">
+        <div class="encabezado-seccion">
+          <h2 id="titulo-historial">{{ tituloEntregados }}</h2>
+          <span class="contador">{{ entregadosVisibles.length }} pedidos</span>
+        </div>
+
+        @if (!resenasCargadas) {
+          <div class="aviso-espera aviso-consulta-resenas" role="status">
+            {{ errorResenas || 'Cargando el historial de opiniones…' }}
+            La clasificación de pedidos sin reseña estará disponible cuando se recupere la conexión.
+          </div>
+        }
+        @if (seccion === 'sin_resena') {
+          <p class="descripcion-filtro-opiniones">Pedidos entregados y pagados que todavía no has calificado. Al enviar tu opinión pasarán automáticamente a Entregados.</p>
+        }
+
+        @for (pedido of entregadosVisibles; track pedido.id) {
+          <article class="tarjeta-historial">
+            <div>
+              <strong class="folio">{{ pedido.folio }}</strong>
+              <p class="fecha">{{ pedido.creado_en | date:'dd/MM/yyyy, h:mm a' }}</p>
+              <p class="lineas-historial">
+                @for (linea of pedido.lineas; track $index) {
+                  {{ linea.cantidad }} × {{ linea.nombre }}{{ $last ? '' : ' · ' }}
+                }
+              </p>
+            </div>
+            <div class="resumen-historial">
+              <span class="estado" [class.estado-listo]="pedido.estado === 'Entregado'">{{ estadoVisible(pedido) }}</span>
+              <strong>{{ pedido.total | currency:'MXN':'symbol':'1.2-2' }}</strong>
+              @if (pedido.entregado_en) {
+                <small>Entregado: {{ pedido.entregado_en | date:'dd/MM/yyyy, h:mm a' }}</small>
+              }
+              @if (pedido.estado === 'Entregado' && pedido.estado_pago === 'pagado') {
+                @if (resenasCargadas && tieneResena(pedido.id)) {
+                  <span class="etiqueta-opinion-registrada">✓ Opinión registrada</span>
+                  @if (resenaDe(pedido.id); as opinion) {
+                    <div class="resena-publicada">
+                      <strong aria-label="Calificación registrada">★ {{opinion.estrellas}} / 5</strong>
+                      <p>{{opinion.comentario || 'Calificación registrada sin comentario.'}}</p>
+                    </div>
+                  }
+                } @else if (resenasCargadas) {
+                  <div class="form-resena">
+                    <label>Tu calificación
+                      <select [(ngModel)]="resenaForm[pedido.id].estrellas">
+                        <option [ngValue]="5">5 estrellas</option><option [ngValue]="4">4 estrellas</option>
+                        <option [ngValue]="3">3 estrellas</option><option [ngValue]="2">2 estrellas</option><option [ngValue]="1">1 estrella</option>
+                      </select>
+                    </label>
+                    <label>Comentario (opcional)<textarea [(ngModel)]="resenaForm[pedido.id].comentario" maxlength="500"></textarea></label>
+                    <button class="boton-marron" [disabled]="guardandoResena" (click)="enviarResena(pedido.id)">Enviar opinión</button>
+                  </div>
+                }
+              }
+            </div>
+          </article>
+        } @empty {
+          @if (resenasCargadas || seccion === 'entregados') {
+            <div class="aviso-sin-activos">
+              {{ seccion === 'sin_resena' ? '¡Estás al día! No tienes pedidos pendientes de reseña.' :
+                 'Los pedidos que ya calificaste aparecerán aquí.' }}
+            </div>
+          }
+        }
+      </section>
+      }
+      @if(seccion === 'cancelados') {
+        <section aria-labelledby="titulo-cancelados" class="seccion-pedidos">
+          <div class="encabezado-seccion">
+            <h2 id="titulo-cancelados">Pedidos cancelados</h2>
+            <span class="contador">{{cancelados.length}} pedidos</span>
+          </div>
+          @for (pedido of cancelados;track pedido.id) {
+            <article class="tarjeta-historial tarjeta-cancelada">
+              <div>
+                <strong class="folio">{{pedido.folio}}</strong>
+                <p class="fecha">Pedido #{{pedido.id}} · {{pedido.creado_en | date:'dd/MM/yyyy, h:mm a'}}</p>
+                <p class="lineas-historial">
+                  @for (linea of pedido.lineas;track $index) {
+                    {{linea.cantidad}} × {{linea.nombre}}{{ $last ? '' : ' · ' }}
+                  }
+                </p>
+              </div>
+              <div class="resumen-historial">
+                <span class="estado estado-cancelado">Cancelado</span>
+                <strong>{{pedido.total | currency:'MXN':'symbol':'1.2-2'}}</strong>
+                <small>No cuenta como pedido completado ni genera sellos.</small>
+              </div>
+            </article>
+          } @empty {
+            <div class="aviso-sin-activos">No tienes pedidos cancelados.</div>
+          }
+        </section>
+      }
+    }
+
+    @if(avisoResena){<p class="aviso-espera" role="status">{{avisoResena}}</p>}
+    <p class="pie-aviso">Los pedidos pagados aparecen en cocina. El QR es único por pedido y se valida al entregar; no constituye un pago adicional.</p>
+  </main>
+</div>
+
+<app-caforia-dialogo />

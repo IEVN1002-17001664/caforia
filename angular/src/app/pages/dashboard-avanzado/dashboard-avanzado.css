@@ -1,0 +1,93 @@
+:host { display:block; color:#32231a; }
+.caf-op { padding:28px clamp(16px,3vw,42px) 64px; max-width:1600px; margin:auto; }
+.caf-cabecera { display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:26px; }
+.caf-cabecera h1 {font-size:32px;font-weight:850;line-height:1.3;}
+.caf-cabecera p:not(.caf-sobretitulo),.caf-tarjeta p{color:#88796a;font-size:13px;line-height:1.75;margin:7px 0;}
+.caf-sobretitulo{color:#b78150;letter-spacing:1.8px;font-size:11px;font-weight:800;}
+.caf-tarjeta,.caf-metrica { border:1px solid #e8d7c4;border-radius:16px;background:#fffdfa;padding:22px;margin-bottom:20px;box-shadow:0 2px 7px #4a29100a; }
+.caf-tarjeta h2 {font-size:19px;font-weight:800;margin:0 0 18px;}
+.caf-cuadricula-4 { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.caf-cuadricula-2 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.caf-metrica {display:flex;flex-direction:column;gap:11px;}
+.caf-metrica span{font-size:12px;color:#8d7969;}
+.caf-metrica strong{font-size:23px;color:#33221a;}
+.caf-acciones {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 7px;}
+.caf-btn,.caf-mini { cursor:pointer;border-radius:9px;border:1px solid #4b3325;background:#39281e;color:white;padding:11px 17px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:750;}
+.caf-btn.secundario,.caf-mini{background:#fffefa;color:#493225;border-color:#dec7b0;}
+.caf-btn:disabled,.caf-mini:disabled {opacity:.45;cursor:not-allowed;}
+.caf-mini{padding:7px 9px;margin:2px;}
+.caf-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px;}
+.caf-campos label,.caf-linea label,.caf-acciones label{font-size:12px;font-weight:730;color:#665448;display:flex;flex-direction:column;gap:6px;}
+input,select,textarea{font-family:inherit;max-width:100%;background:#fff;border:1px solid #ddcab5;border-radius:9px;padding:10px;font-size:13px;min-width:0;color:#34241c;}
+input[type=checkbox]{width:18px;height:18px;cursor:pointer;}
+textarea{min-height:70px;resize:vertical;}
+.caf-linea{display:flex;gap:10px;align-items:end;padding:8px 0;flex-wrap:wrap;}
+.caf-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee0d3;padding:10px 0;font-size:12px;}
+.caf-listado{margin-top:16px;}
+.caf-desborde{width:100%;overflow-x:auto;}
+table{border-collapse:collapse;min-width:660px;width:100%;font-size:12px;}
+th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #eaded2;vertical-align:middle;}
+th{background:#f9f0e7;color:#745744;font-size:11px;}
+.caf-rojo{color:#ba4338;}
+.caf-error,.caf-aviso,.caf-cargando{border-radius:9px;padding:12px 16px;font-size:13px;margin-bottom:15px;}
+.caf-error{background:#ffedeb;color:#ab3028;}.caf-aviso{background:#e8f5ec;color:#256c42;}.caf-cargando{background:#f4ecdf;color:#856148;}
+.caf-nota{color:#a17f66;font-size:11px;}.caf-no-completo{border-style:dashed;border-color:#c8a67b;}
+@media(max-width:850px){.caf-cuadricula-4{grid-template-columns:repeat(2,minmax(0,1fr));}.caf-cuadricula-2,.caf-campos{grid-template-columns:1fr;}}
+@media(max-width:450px){.caf-cuadricula-4{grid-template-columns:1fr;}}
+.barra-fila{display:grid;grid-template-columns:95px 1fr 100px;align-items:center;gap:11px;margin:12px 0;font-size:12px}.barra-pista{height:12px;border-radius:20px;background:#f2e6d9;overflow:hidden}.barra-pista i{display:block;height:100%;background:#a97040;border-radius:20px}.barra-fila b{text-align:right}@media(max-width:600px){.barra-fila{grid-template-columns:76px 1fr 78px;font-size:10px}}
+
+/* PASO 71: reseñas compactas y sin exceso de espacio vertical */
+.caf-reviews{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;max-height:310px;overflow-y:auto;margin-top:12px}
+.caf-review{border:1px solid #ead9c9;border-radius:12px;padding:11px 12px;background:#fbf5ef;min-width:0}
+.caf-review-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#5d3925;font-size:12px}
+.caf-review-head small{font-size:10px;color:#948071}
+.caf-review p{font-size:12px;line-height:1.5;margin:6px 0 0;overflow-wrap:anywhere}
+
+/* PASO 77 | Panel BI profesional. Estas gráficas usan únicamente /api/bi/resumen. */
+:host{--caf-ink:#32231b;--caf-muted:#8b7867;--caf-stroke:#eadccb;--caf-accent:#b07b50;--caf-paper:#fffdfa}
+.caf-analytics{padding-top:35px;background:transparent;max-width:1680px}
+.caf-intro{align-items:center;margin-bottom:25px}.caf-intro h1{font-size:clamp(27px,3.1vw,42px);line-height:1.09;letter-spacing:-1.5px;font-weight:900;margin:9px 0}
+.caf-intro>div{max-width:840px}.caf-intro p:not(.caf-sobretitulo){font-size:13px;line-height:1.55}
+.caf-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:var(--caf-paper);border:1px solid var(--caf-stroke);border-radius:18px;margin-bottom:22px;box-shadow:0 5px 22px #52351a08}
+.caf-toolbar-identidad{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.caf-toolbar-identidad b{font-size:12px}.caf-toolbar-identidad small{color:var(--caf-muted);font-size:11px}
+.caf-live-dot{width:9px;height:9px;display:inline-block;border-radius:50%;background:#4da579;box-shadow:0 0 0 4px #4da5791f}
+.caf-toolbar .caf-acciones{margin:0}.caf-toolbar .caf-acciones label{gap:4px;color:#826e5d}.caf-toolbar .caf-acciones input{min-height:39px;padding:8px 10px}
+.caf-analytics .caf-btn{border-radius:11px;min-height:40px;transition:transform .15s,background .15s}
+.caf-analytics .caf-btn:not(:disabled):hover{background:#6b4731;transform:translateY(-1px)}.caf-analytics .caf-btn.secundario:hover{background:#f3e9df}
+.caf-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.caf-analytics .caf-metrica{margin:0;border-radius:18px;padding:20px 19px 18px;min-height:147px;box-shadow:0 9px 30px #4b31100b}
+.caf-metrica-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.caf-analytics .caf-metrica span{font-size:11px;font-weight:750;color:#816e60}.caf-analytics .caf-metrica strong{font-size:clamp(18px,1.8vw,26px);letter-spacing:-.8px;white-space:nowrap}
+.caf-analytics .caf-metrica small{font-size:10px;line-height:1.5;color:#9e8b7b}
+.caf-metrica-ic{min-width:29px;height:29px;border-radius:10px;background:#f5eadd;color:#99693d!important;display:grid;place-items:center;font-size:16px!important}
+.caf-metrica-primaria{background:linear-gradient(135deg,#3c2b21,#6d4833)!important;color:white!important;border-color:#654832!important}
+.caf-metrica-primaria span,.caf-metrica-primaria small{color:#ddc7b4!important}.caf-metrica-primaria strong{color:#fff!important}.caf-metrica-primaria .caf-metrica-ic{background:#a57754;color:white!important}
+.caf-viz-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.9fr);gap:15px;align-items:stretch}
+.caf-viz-grid .caf-tarjeta{min-width:0;margin-bottom:16px}.caf-viz-grid-second{grid-template-columns:1fr 1fr;margin-bottom:6px}
+.caf-analytics .caf-tarjeta{border-radius:18px;padding:22px 23px;box-shadow:0 10px 30px #4e33210a}
+.caf-card-header{display:flex;align-items:start;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:18px}
+.caf-card-header h2{font-size:19px;font-weight:850;letter-spacing:-.4px;margin:4px 0 0}
+.caf-card-header p{margin:5px 0 0!important}.caf-kicker{letter-spacing:1.6px;font-size:9px!important;font-weight:850!important;color:#bd926f!important;margin:0!important}
+.caf-selector{display:flex;gap:2px;background:#f5ece3;border-radius:11px;padding:4px}.caf-selector button{border:0;background:transparent;cursor:pointer;padding:8px 12px;border-radius:8px;color:#745c49;font-size:11px;font-weight:760}
+.caf-selector button.activa{background:#fffdfa;color:#3c281d;box-shadow:0 3px 10px #5031161c}
+.caf-chart-caption{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#a18b7a;font-size:10px;flex-wrap:wrap}
+.caf-chart-caption strong{color:#644832;font-size:11px}.caf-chart-area{width:100%;margin-top:9px}.caf-chart-area svg{display:block;width:100%;max-height:260px;overflow:visible}
+.caf-grid-line{stroke:#e9ded3;stroke-width:1;stroke-dasharray:4 7}.caf-line-drawn{fill:none;stroke:#ac7b50;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.caf-chart-node{fill:#fff;stroke:#a77447;stroke-width:3;cursor:pointer;transition:r .2s}.caf-chart-node:hover,.caf-chart-node:focus{r:8;outline:none;stroke:#6b4730}.caf-axis-label{fill:#978171;font-size:11px;font-weight:640}
+.caf-ranking{margin-top:8px}.caf-rank-item{margin:13px 0 16px;min-width:0}.caf-rank-label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#5a4536;margin-bottom:8px}
+.caf-rank-label span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.caf-rank-label b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#f4e9dd;margin-right:7px;color:#87654a;font-size:10px}
+.caf-rank-label strong{flex:none;color:#38271c;font-size:11px;font-weight:850}
+.caf-rank-track{height:11px;background:#f2e8de;border-radius:100px;overflow:hidden}
+.caf-rank-track>span{display:block;background:linear-gradient(90deg,#cda57b,#8c5a38);height:100%;border-radius:100px;min-width:0;transition:width .25s}
+.caf-rank-secondary>span{background:linear-gradient(90deg,#91a98c,#4c806d)}
+.caf-total-pill{padding:8px 11px;border-radius:9px;background:#f1e6d9;color:#6f4d33;font-size:11px}
+.caf-progress-line{margin:19px 0}.caf-mini-stats{display:flex;gap:12px;flex-wrap:wrap;margin:21px 0}.caf-mini-stats>div{flex:1;min-width:120px;background:#f9f3ec;border:1px solid #ecded0;border-radius:12px;padding:14px}
+.caf-mini-stats strong{display:block;color:#38281e;font-size:25px;line-height:1}.caf-mini-stats span{display:block;color:#917b68;font-size:10px;margin-top:6px}
+.caf-no-data{display:grid;place-items:center;text-align:center;color:#967f6e;background:#fbf6f1;border:1px dashed #dccab9;border-radius:13px;min-height:140px;padding:21px;font-size:12px;line-height:1.7}
+.caf-analytics .caf-cuadricula-2{gap:15px}.caf-analytics .caf-fila{padding:13px 0}.caf-analytics .caf-reviews{max-height:260px}
+.caf-analytics input:focus-visible,.caf-analytics select:focus-visible,.caf-analytics textarea:focus-visible,.caf-analytics button:focus-visible{outline:3px solid #cda376;outline-offset:3px}
+.caf-analytics table{width:100%}.caf-analytics tr:hover td{background:#fcf6ee}
+@media(max-width:1240px){.caf-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.caf-viz-grid{grid-template-columns:1fr}.caf-viz-grid-second{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.caf-analytics .caf-cuadricula-2,.caf-viz-grid-second{grid-template-columns:1fr}.caf-toolbar{align-items:stretch}.caf-toolbar .caf-acciones{flex:1}}
+@media(max-width:520px){.caf-kpi-grid{grid-template-columns:1fr 1fr;gap:9px}.caf-analytics .caf-metrica{min-height:125px;padding:13px}.caf-analytics .caf-metrica strong{font-size:18px}.caf-analytics .caf-metrica small{font-size:9px}.caf-analytics .caf-tarjeta{padding:16px}.caf-intro h1{font-size:28px}.caf-toolbar{padding:13px}.caf-chart-caption strong{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.caf-analytics *, .caf-analytics *::before,.caf-analytics *::after{transition:none!important}}

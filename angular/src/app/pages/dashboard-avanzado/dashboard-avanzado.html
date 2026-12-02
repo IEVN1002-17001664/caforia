@@ -1,0 +1,181 @@
+<main class="caf-op caf-analytics">
+  <header class="caf-cabecera caf-intro"><div>
+    <p class="caf-sobretitulo">CAFORIA / CONTROL DE NEGOCIO</p>
+    <h1>Centro de inteligencia comercial</h1>
+    <p>Ventas, clientes y operación conectados a Flask y MySQL. Sin métricas inventadas.</p>
+    </div><a routerLink="/gestion/dashboard" class="caf-btn secundario">← Vista operativa</a>
+  </header>
+  <section class="caf-toolbar" aria-label="Filtros de indicadores">
+    <div class="caf-toolbar-identidad"><span class="caf-live-dot" aria-hidden="true"></span><b>Datos operativos</b><small>Una sucursal · Pedidos digitales</small></div>
+    <div class="caf-acciones">
+      <label>Desde <input type="date" [(ngModel)]="desde" [max]="hasta" /></label>
+      <label>Hasta <input type="date" [(ngModel)]="hasta" [min]="desde" /></label>
+      <button class="caf-btn" (click)="cargar()" [disabled]="cargando">{{cargando?'Consultando…':'Actualizar análisis'}}</button>
+    </div>
+  </section>
+  @if(error){<p class="caf-error" role="alert">{{error}}</p>}
+  @if(exito){<p class="caf-aviso" role="status">{{exito}}</p>}
+  @if(cargando){<p class="caf-cargando" role="status">Consultando datos de CAFORIA…</p>}
+  @if(datos;as d){
+    <section class="caf-kpi-grid" aria-label="Indicadores principales">
+      <article class="caf-metrica caf-metrica-primaria"><div class="caf-metrica-top"><span>Ventas del periodo</span><span class="caf-metrica-ic">$</span></div>
+        <strong>{{d.kpis.ventas|currency:'MXN':'symbol':'1.2-2'}}</strong><small>Pagos internos · Horario de México</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Pedidos pagados</span><span class="caf-metrica-ic">▤</span></div>
+        <strong>{{d.kpis.pedidos_pagados}}</strong><small>Pedidos del rango seleccionado</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Ticket promedio</span><span class="caf-metrica-ic">↗</span></div>
+        <strong>{{d.kpis.ticket_promedio|currency:'MXN':'symbol':'1.2-2'}}</strong><small>Ventas ÷ pedidos pagados</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Utilidad estimada</span><span class="caf-metrica-ic">◉</span></div>
+        <strong>{{d.kpis.utilidad_estimada|currency:'MXN':'symbol':'1.2-2'}}</strong><small>Menos costos y gastos registrados</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Clientes compradores</span><span class="caf-metrica-ic">♙</span></div>
+        <strong>{{d.kpis.clientes_unicos}}</strong><small>{{d.kpis.clientes_nuevos}} altas del periodo</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Bebidas gratis canjeadas</span><span class="caf-metrica-ic">☕</span></div>
+        <strong>{{d.kpis.bebidas_gratis_canjeadas ?? 0}}</strong><small>Canjes de 9 sellos confirmados en pedidos pagados del periodo</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Tasa de cancelación</span><span class="caf-metrica-ic">%</span></div>
+        <strong>{{d.kpis.tasa_cancelacion_pct | number:'1.1-1'}}%</strong><small>{{d.kpis.pedidos_cancelados}} de {{d.kpis.pedidos_registrados}} pedidos registrados en el periodo</small></article>
+      <article class="caf-metrica"><div class="caf-metrica-top"><span>Satisfacción</span><span class="caf-metrica-ic">★</span></div>
+        <strong>{{d.kpis.calificacion_media===null?'N/D':d.kpis.calificacion_media+'/5'}}</strong><small>{{d.kpis.resenas}} opiniones registradas</small></article>
+    </section>
+    <section class="caf-viz-grid" aria-label="Visualizaciones de ventas y productos">
+      <article class="caf-tarjeta caf-grafico-card">
+        <div class="caf-card-header"><div><p class="caf-kicker">RENDIMIENTO</p><h2>Tendencia de actividad</h2><p>Valores observados por día o agrupados por semana si el periodo supera 84 días.</p></div>
+          <div class="caf-selector" role="group" aria-label="Medida de tendencia">
+            <button type="button" [class.activa]="vistaTendencia==='ventas'" (click)="vistaTendencia='ventas'">Ventas</button>
+            <button type="button" [class.activa]="vistaTendencia==='pedidos'" (click)="vistaTendencia='pedidos'">Pedidos</button>
+          </div>
+        </div>
+        @if(d.tendencia.length){
+          <div class="caf-chart-caption"><span>Máximo: {{escalaGrafico | number:'1.0-2'}} {{vistaTendencia==='ventas'?'MXN':'pedidos'}}</span>
+            @if(puntoDestacado;as p){<strong>{{p.fecha}} · {{p.valor | number:'1.0-2'}} {{vistaTendencia==='ventas'?'MXN':'pedidos'}}</strong>}
+          </div>
+          <div class="caf-chart-area">
+            <svg viewBox="0 0 820 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica de tendencia de ventas y pedidos calculados desde MySQL">
+              <defs><linearGradient id="cafChartFade77" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#b88957" stop-opacity=".32"/><stop offset="100%" stop-color="#b88957" stop-opacity=".01"/></linearGradient></defs>
+              <line x1="48" y1="44" x2="772" y2="44" class="caf-grid-line"/>
+              <line x1="48" y1="99" x2="772" y2="99" class="caf-grid-line"/>
+              <line x1="48" y1="154" x2="772" y2="154" class="caf-grid-line"/>
+              <line x1="48" y1="210" x2="772" y2="210" class="caf-grid-line"/>
+              <polygon [attr.points]="areaGrafico" fill="url(#cafChartFade77)"/>
+              <polyline [attr.points]="puntosGrafico" class="caf-line-drawn" />
+              @for(p of serieGrafico;track p.fecha){
+                <circle class="caf-chart-node" [attr.cx]="p.x" [attr.cy]="p.y" r="5" tabindex="0"
+                  [attr.aria-label]="p.fecha + ': ' + p.valor" (focus)="resaltarFecha=p.fecha" (mouseenter)="resaltarFecha=p.fecha" />
+              }
+              <text x="48" y="237" class="caf-axis-label">{{fechaInicioGrafico}}</text>
+              <text x="772" y="237" text-anchor="end" class="caf-axis-label">{{fechaFinGrafico}}</text>
+            </svg>
+          </div>
+        } @else {<div class="caf-no-data">Aún no hay pedidos pagados en el periodo. La gráfica aparecerá cuando existan ventas.</div>}
+      </article>
+      <article class="caf-tarjeta caf-grafico-card">
+        <div class="caf-card-header"><div><p class="caf-kicker">CATÁLOGO</p><h2>Productos más vendidos</h2><p>Unidades registradas en las líneas de pedido.</p></div></div>
+        <div class="caf-ranking">
+          @for(p of ranking;track p.nombre;let i=$index){
+            <div class="caf-rank-item"><div class="caf-rank-label"><span><b>{{i+1}}</b> {{p.nombre}}</span><strong>{{p.unidades}} u.</strong></div>
+              <div class="caf-rank-track"><span [style.width.%]="p.porcentaje"></span></div></div>
+          } @empty {<div class="caf-no-data">Sin ventas de productos para el periodo.</div>}
+        </div>
+      </article>
+    </section>
+    <section class="caf-viz-grid caf-viz-grid-second" aria-label="Engagement y clientes">
+      <article class="caf-tarjeta"><div class="caf-card-header"><div><p class="caf-kicker">AUDIENCIA</p><h2>Origen de las visitas</h2><p>Eventos anónimos que sí se hayan registrado.</p></div><strong class="caf-total-pill">{{visitasTotales}} visitas</strong></div>
+        @for(c of canalesGrafico;track c.nombre){
+          <div class="caf-rank-item"><div class="caf-rank-label"><span>{{c.nombre}}</span><strong>{{c.visitas}} · {{c.porcentaje|number:'1.0-1'}}%</strong></div>
+            <div class="caf-rank-track caf-rank-secondary"><span [style.width.%]="c.porcentaje"></span></div></div>
+        } @empty {<div class="caf-no-data">Sin eventos de navegación registrados. No se simulan visitas.</div>}
+      </article>
+      <article class="caf-tarjeta"><div class="caf-card-header"><div><p class="caf-kicker">FIDELIZACIÓN</p><h2>Embudo y recompra</h2><p>Indicadores del periodo y sus fuentes.</p></div></div>
+        <div class="caf-progress-line"><div class="caf-rank-label"><span>Retención de clientes</span><strong>{{d.kpis.retencion_entre_periodos_pct===null?'N/D':d.kpis.retencion_entre_periodos_pct+'%'}}</strong></div>
+          <div class="caf-rank-track"><span [style.width.%]="tasaRetencion"></span></div></div>
+        <div class="caf-progress-line"><div class="caf-rank-label"><span>Conversión estimada</span><strong>{{d.kpis.conversion_aproximada_pct===null?'N/D':d.kpis.conversion_aproximada_pct+'%'}}</strong></div>
+          <div class="caf-rank-track caf-rank-secondary"><span [style.width.%]="tasaConversion"></span></div></div>
+        <div class="caf-mini-stats"><div><strong>{{d.kpis.inicios_checkout_registrados}}</strong><span>Checkouts iniciados</span></div><div><strong>{{d.kpis.clientes_que_regresaron}}</strong><span>Clientes que regresaron</span></div></div>
+        <p class="caf-nota">No equivale a atribución individual ni mide pagos bancarios reales.</p>
+      </article>
+    </section>
+    <div class="caf-cuadricula-2">
+      <section class="caf-tarjeta">
+        <h2>Recompra y retención de clientes</h2>
+        <div class="caf-fila"><span>Clientes recurrentes históricos (dos o más compras)</span><b>{{d.kpis.clientes_recurrentes_historicos}}</b></div>
+        <div class="caf-fila"><span>Clientes con compra en el periodo anterior equivalente</span><b>{{d.kpis.clientes_periodo_anterior}}</b></div>
+        <div class="caf-fila"><span>De ellos, volvieron a comprar en el periodo consultado</span><b>{{d.kpis.clientes_que_regresaron}}</b></div>
+        <div class="caf-fila"><span>Retención por recompra</span><b>{{d.kpis.retencion_entre_periodos_pct===null?'No disponible':d.kpis.retencion_entre_periodos_pct+'%'}}</b></div>
+        <p class="caf-nota">Métrica calculada solo con pedidos pagados de periodos consecutivos de igual duración.</p>
+      </section>
+      <section class="caf-tarjeta">
+        <h2>Distribución, región y demografía</h2>
+        <div class="caf-fila"><span>Canal de distribución</span><b>{{d.distribucion.canal}}</b></div>
+        <div class="caf-fila"><span>Ventas del canal digital</span><b>{{d.distribucion.ventas_en_linea|currency:'MXN'}}</b></div>
+        <div class="caf-fila"><span>Sucursales operativas</span><b>{{d.distribucion.sucursales}}</b></div>
+        <div class="caf-fila"><span>Ventas por región del cliente</span><b>No disponible</b></div>
+        <div class="caf-fila"><span>Edad, género y ubicación del cliente</span><b>No disponible</b></div>
+        <p class="caf-nota">CAFORIA recoge en una sola sucursal. No solicita ni infiere datos demográficos o geográficos sensibles.</p>
+      </section>
+    </div>
+    <div class="caf-cuadricula-2">
+      <section class="caf-tarjeta"><h2>Conversión y engagement</h2>
+        <div class="caf-fila"><span>Inicios de checkout registrados</span><b>{{d.kpis.inicios_checkout_registrados}}</b></div>
+        <div class="caf-fila"><span>Conversión aproximada</span><b>{{d.kpis.conversion_aproximada_pct===null?'No disponible':d.kpis.conversion_aproximada_pct+'%'}}</b></div>
+        @for(c of canales;track c.nombre){<div class="caf-fila"><span>Visitas: {{c.nombre}}</span><b>{{c.visitas}}</b></div>}
+        <p class="caf-nota">Visitas y checkout se cuentan desde eventos anónimos. La conversión se marca N/D hasta vincular cada inicio de checkout con un pedido confirmado; dividir todos los pedidos entre pocos eventos produciría porcentajes engañosos. Permanencia, descargas y clics publicitarios: <b>No disponibles</b> por ahora.</p>
+      </section>
+      <section class="caf-tarjeta"><h2>Opiniones y satisfacción</h2>
+        <p>Calificación media: <b>{{d.kpis.calificacion_media===null?'Sin reseñas':d.kpis.calificacion_media+' / 5'}}</b> · {{d.kpis.resenas}} reseñas</p>
+        <div class="caf-reviews">
+          @for (r of d.feedback; track r.id) {
+            <article class="caf-review">
+              <div class="caf-review-head"><b>{{r.estrellas}}/5 ★</b><small>Pedido #{{r.pedido_id}}</small></div>
+              <p>{{r.comentario || 'Sin comentario'}}</p>
+            </article>
+          } @empty {
+            <p>Todavía no se han registrado reseñas para el periodo.</p>
+          }
+        </div>
+      </section>
+    </div>
+    <section class="caf-tarjeta"><h2>Campañas y marketing</h2><p>Los presupuestos y gastos son registros de campañas. El ROI requiere atribución comprobada.</p>
+      <div class="caf-desborde"><table><thead><tr><th>Campaña</th><th>Canal</th><th>Presupuesto</th><th>Gasto</th><th>ROI</th></tr></thead><tbody>
+        @for(c of d.marketing.campanas;track c.nombre){<tr><td>{{c.nombre}}</td><td>{{c.canal}}</td><td>{{c.presupuesto|currency:'MXN'}}</td><td>{{c.gastado|currency:'MXN'}}</td><td>No disponible</td></tr>}
+        @empty{<tr><td colspan="5">No hay campañas registradas.</td></tr>}
+      </tbody></table></div>
+      <a class="caf-btn secundario" routerLink="/gestion/promociones">Gestionar campañas y promociones</a>
+    </section>
+    <div class="caf-cuadricula-2">
+      <section class="caf-tarjeta"><h2>Competencia</h2><p>Datos capturados manualmente con fuente para evaluación.</p>
+        <div class="caf-campos"><label>Negocio<input [(ngModel)]="competidor.negocio" /></label><label>Producto comparable<input [(ngModel)]="competidor.producto" /></label>
+          <label>Precio MXN<input type="number" min="0" [(ngModel)]="competidor.precio" /></label><label>Fuente o URL<input [(ngModel)]="competidor.fuente" /></label></div>
+        <button class="caf-btn" [disabled]="guardando" (click)="registrarCompetidor()">Guardar referencia</button>
+        @for(c of d.competencia;track c.id){<div class="caf-fila"><span>{{c.negocio}} · {{c.producto}}<small> · {{c.fuente}}</small></span><b>{{c.precio|currency:'MXN'}}</b></div>}
+      </section>
+      <section class="caf-tarjeta"><h2>Participación de mercado</h2>
+        <p>{{d.kpis.participacion_mercado_pct===null?'Sin datos comparables para mes completo':d.kpis.participacion_mercado_pct+' % del valor de referencia'}}</p>
+        <p>Fuente: {{fuenteMercado}}</p>
+        <div class="caf-campos"><label>Mes (AAAA-MM)<input [(ngModel)]="mercado.mes" placeholder="2026-11" /></label>
+          <label>Tamaño estimado del mercado MXN<input type="number" [(ngModel)]="mercado.total_estimado" min="1" /></label>
+          <label>Fuente de referencia<input [(ngModel)]="mercado.fuente" /></label><label>Metodología / notas<input [(ngModel)]="mercado.notas" /></label></div>
+        <button class="caf-btn" [disabled]="guardando" (click)="registrarMercado()">Guardar fuente</button>
+        <p class="caf-nota">Se calcula solamente para un mes completo y una fuente explícita; no es cuota de mercado verificada externamente.</p>
+      </section>
+    </div>
+    <div class="caf-cuadricula-2">
+      <section class="caf-tarjeta"><h2>DAFO automático basado en registros</h2>
+        <p>Reglas orientativas calculadas al consultar este periodo. No sustituyen una evaluación externa del mercado.</p>
+        @for(a of d.dafo_auto || [];track $index){
+          <div class="caf-fila"><div><b>{{a.categoria}}</b><p>{{a.descripcion}}</p><small>Fuente: {{a.evidencia}}</small></div></div>
+        } @empty {<p>Sin señales suficientes para generar observaciones automáticas.</p>}
+      </section>
+      <section class="caf-tarjeta"><h2>Análisis DAFO · observaciones manuales</h2>
+        <div class="caf-campos"><label>Tipo<select [(ngModel)]="dafo.categoria"><option value="fortaleza">Fortaleza</option><option value="debilidad">Debilidad</option><option value="oportunidad">Oportunidad</option><option value="amenaza">Amenaza</option></select></label>
+        <label>Observación<textarea [(ngModel)]="dafo.descripcion"></textarea></label></div><button class="caf-btn" [disabled]="guardando" (click)="registrarDafo()">Agregar al DAFO</button>
+        @for(a of d.dafo;track a.id){<div class="caf-fila"><b>{{a.categoria}}</b><span>{{a.descripcion}}</span></div>}
+      </section>
+      <section class="caf-tarjeta"><h2>Objetivos e hitos</h2>
+        <div class="caf-campos"><label>Nombre<input [(ngModel)]="objetivo.nombre" /></label><label>Indicador<select [(ngModel)]="objetivo.indicador"><option value="ventas">Ventas</option><option value="pedidos">Pedidos</option><option value="clientes">Clientes</option><option value="manual">Seguimiento manual</option></select></label>
+          <label>Meta<input type="number" min="1" [(ngModel)]="objetivo.meta" /></label><label>Fecha límite<input type="date" [(ngModel)]="objetivo.fecha_limite" /></label></div>
+        <button class="caf-btn" [disabled]="guardando" (click)="registrarObjetivo()">Crear objetivo</button>
+        @for(o of d.objetivos;track o.id){<div class="caf-fila"><div><b>{{o.nombre}}</b><p>Meta {{o.meta}} · {{o.indicador}} · {{o.fecha_limite}}</p></div>
+          <button class="caf-mini" (click)="marcarObjetivo(o)" [disabled]="guardando">{{o.logrado?'✓ Logrado':'Marcar logrado'}}</button></div>}
+      </section>
+    </div>
+    <section class="caf-tarjeta"><h2>Notas metodológicas</h2>@for(a of d.advertencias;track a){<p>• {{a}}</p>}</section>
+  }
+</main>

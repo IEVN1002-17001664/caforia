@@ -1,0 +1,222 @@
+
+:host {
+  display: block;
+  color: #31231b;
+}
+
+.caforia-acceso {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #faf6ef;
+}
+
+.caforia-bienvenida {
+  background: linear-gradient(
+    145deg,
+    #2d231e,
+    #624631
+  );
+  color: white;
+  padding: clamp(30px, 5vw, 75px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 50px;
+}
+
+.caforia-logo {
+  width: 190px;
+  max-width: 100%;
+  background: #faf3e8;
+  padding: 10px;
+  border-radius: 15px;
+}
+
+.caforia-etiqueta {
+  color: #bd8d60;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.caforia-bienvenida .caforia-etiqueta {
+  color: #e6bd8e;
+}
+
+.caforia-bienvenida h1 {
+  font-size: clamp(35px, 4vw, 58px);
+  font-weight: 850;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.caforia-descripcion {
+  color: #e2d2c2;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.caforia-bienvenida small {
+  color: #d4bca6;
+}
+
+.caforia-formulario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+}
+
+.caforia-tarjeta {
+  background: #fffefa;
+  border: 1px solid #eaddce;
+  border-radius: 23px;
+  padding: 35px;
+  width: min(100%, 480px);
+  box-shadow: 0 15px 45px #4c2c1612;
+}
+
+.caforia-tarjeta h2 {
+  font-size: 29px;
+  font-weight: 850;
+  margin-bottom: 9px;
+}
+
+.caforia-subtitulo {
+  color: #8b7a6d;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.caforia-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.caforia-campos label {
+  display: block;
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 7px;
+}
+
+.caforia-campos input {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  background: #fffdfb;
+  border: 1px solid #e6d8ca;
+  border-radius: 11px;
+  outline: none;
+}
+
+.caforia-campos input:focus {
+  border-color: #b98958;
+  box-shadow: 0 0 0 3px #b9895830;
+}
+
+.caforia-boton-principal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  background: #39281e;
+  color: white;
+  padding: 13px;
+  border-radius: 12px;
+  font-weight: 750;
+  margin-top: 12px;
+  text-decoration: none;
+}
+
+.caforia-boton-principal:hover {
+  background: #66472e;
+}
+
+.caforia-boton-principal:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.caforia-boton-secundario {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 13px;
+  background: #f8efe5;
+  color: #6b4b34;
+  border: 1px solid #ead8c7;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.caforia-error,
+.caforia-exito {
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  font-size: 12px;
+}
+
+.caforia-error {
+  background: #fff0ec;
+  color: #a84940;
+}
+
+.caforia-exito {
+  background: #eaf6ed;
+  color: #33764d;
+}
+
+.caforia-ayuda {
+  font-size: 11px;
+  color: #8d7c70;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.caforia-usuario {
+  background: #faf0e4;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.caforia-usuario span {
+  font-size: 12px;
+}
+
+.caforia-rol {
+  color: #8c633f;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .caforia-acceso {
+    grid-template-columns: 1fr;
+  }
+
+  .caforia-bienvenida {
+    padding: 30px;
+    gap: 25px;
+  }
+
+  .caforia-bienvenida h1 {
+    font-size: 33px;
+  }
+
+  .caforia-formulario {
+    padding: 25px 15px;
+  }
+
+  .caforia-tarjeta {
+    padding: 24px;
+  }
+}

@@ -1,0 +1,91 @@
+:host { display:block; color:#32231a; }
+.caf-op { padding:28px clamp(16px,3vw,42px) 64px; max-width:1600px; margin:auto; }
+.caf-cabecera { display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:26px; }
+.caf-cabecera h1 {font-size:32px;font-weight:850;line-height:1.3;}
+.caf-cabecera p:not(.caf-sobretitulo),.caf-tarjeta p{color:#88796a;font-size:13px;line-height:1.75;margin:7px 0;}
+.caf-sobretitulo{color:#b78150;letter-spacing:1.8px;font-size:11px;font-weight:800;}
+.caf-tarjeta,.caf-metrica { border:1px solid #e8d7c4;border-radius:16px;background:#fffdfa;padding:22px;margin-bottom:20px;box-shadow:0 2px 7px #4a29100a; }
+.caf-tarjeta h2 {font-size:19px;font-weight:800;margin:0 0 18px;}
+.caf-cuadricula-4 { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.caf-cuadricula-2 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.caf-metrica {display:flex;flex-direction:column;gap:11px;}
+.caf-metrica span{font-size:12px;color:#8d7969;}
+.caf-metrica strong{font-size:23px;color:#33221a;}
+.caf-acciones {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 7px;}
+.caf-btn,.caf-mini { cursor:pointer;border-radius:9px;border:1px solid #4b3325;background:#39281e;color:white;padding:11px 17px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:750;}
+.caf-btn.secundario,.caf-mini{background:#fffefa;color:#493225;border-color:#dec7b0;}
+.caf-btn:disabled,.caf-mini:disabled {opacity:.45;cursor:not-allowed;}
+.caf-mini{padding:7px 9px;margin:2px;}
+.caf-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px;}
+.caf-campos label,.caf-linea label,.caf-acciones label{font-size:12px;font-weight:730;color:#665448;display:flex;flex-direction:column;gap:6px;}
+input,select,textarea{font-family:inherit;max-width:100%;background:#fff;border:1px solid #ddcab5;border-radius:9px;padding:10px;font-size:13px;min-width:0;color:#34241c;}
+input[type=checkbox]{width:18px;height:18px;cursor:pointer;}
+textarea{min-height:70px;resize:vertical;}
+.caf-linea{display:flex;gap:10px;align-items:end;padding:8px 0;flex-wrap:wrap;}
+.caf-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee0d3;padding:10px 0;font-size:12px;}
+.caf-listado{margin-top:16px;}
+.caf-desborde{width:100%;overflow-x:auto;}
+table{border-collapse:collapse;min-width:660px;width:100%;font-size:12px;}
+th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #eaded2;vertical-align:middle;}
+th{background:#f9f0e7;color:#745744;font-size:11px;}
+.caf-rojo{color:#ba4338;}
+.caf-error,.caf-aviso,.caf-cargando{border-radius:9px;padding:12px 16px;font-size:13px;margin-bottom:15px;}
+.caf-error{background:#ffedeb;color:#ab3028;}.caf-aviso{background:#e8f5ec;color:#256c42;}.caf-cargando{background:#f4ecdf;color:#856148;}
+.caf-nota{color:#a17f66;font-size:11px;}.caf-no-completo{border-style:dashed;border-color:#c8a67b;}
+@media(max-width:850px){.caf-cuadricula-4{grid-template-columns:repeat(2,minmax(0,1fr));}.caf-cuadricula-2,.caf-campos{grid-template-columns:1fr;}}
+@media(max-width:450px){.caf-cuadricula-4{grid-template-columns:1fr;}}
+
+/* PASO 71: usuarios editables y movimientos compactos */
+.caf-encabezado-seccion{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.caf-encabezado-seccion h2{margin-bottom:4px}
+.caf-acciones-tabla{min-width:230px;white-space:nowrap}
+.caf-peligro{border-color:#d7afa8;color:#a63a32;background:#fff6f5}
+.caf-peligro:hover{background:#fde7e4}
+.caf-detalle-fila>td{padding:8px 12px 12px;background:#f9f2e9}
+.caf-detalle-cliente{padding:12px 16px;border-radius:12px;background:#fffefa;border:1px solid #e9d6c5;max-width:750px}
+.caf-detalle-cliente>b{display:block;font-size:12px;margin-bottom:8px}
+.caf-movimiento-compacto{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #efe2d8;font-size:11px;color:#7d6758}
+.caf-movimiento-compacto:last-child{border:0}
+.caf-movimiento-compacto strong{color:#2a764a}
+@media(max-width:700px){.caf-acciones-tabla{min-width:0;white-space:normal}}
+
+/* PASO 76 · Bandeja de pendientes y seguimiento */
+.caf-banner-aviso,.caf-encabezado-seccion{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.caf-banner-aviso{background:linear-gradient(110deg,#fff7ed,#f2e4d5);border:1px solid #e3c9ac;border-radius:16px;padding:16px 20px;margin:0 0 22px;color:#513624;font-size:13px}
+.caf-alertas-panel{border-left:4px solid #a96d40}
+.caf-resumen-aviso{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.caf-resumen-aviso>div{border:1px solid #e9d6c5;background:#fcf7f1;border-radius:13px;padding:15px;display:flex;flex-direction:column;gap:5px}
+.caf-resumen-aviso strong{font-size:25px;color:#4a2c1f}.caf-resumen-aviso span{font-size:12px;color:#94785f}
+.caf-filtro-aviso{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0}
+.caf-filtro-aviso label{font-size:13px;font-weight:700}.caf-filtro-aviso select{min-width:210px}
+.caf-tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.caf-ticket{padding:21px;border:1px solid #e7d8c9;border-radius:17px;background:#fff;box-shadow:0 4px 18px #54321c0b}
+.caf-ticket.ticket-urgente{border-left:4px solid #b44c3f}
+.caf-ticket-head{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}
+.caf-ticket-head h3{font-size:18px;font-weight:850;margin:6px 0 0;color:#37271d}
+.caf-estado-prioridad{display:inline-block;padding:4px 9px;border-radius:50px;background:#f1e4d4;color:#815d3e;font-size:11px;font-weight:800;text-transform:capitalize}
+.caf-estado-prioridad.urgente{background:#ffe4dd;color:#a3382f}
+.caf-estado-pill{background:#f6e5cb;color:#785333;border-radius:50px;padding:7px 12px;font-size:11px;font-weight:800}
+.caf-estado-pill.cerrado{background:#e5f4e9;color:#276e46}
+.caf-detalle-ticket{font-size:14px!important;color:#3f332c!important;margin:14px 0!important}
+.caf-metadata{font-size:11px!important;color:#967d67!important}
+.caf-nota-ticket{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;margin:12px 0}
+.caf-nota-ticket textarea{width:100%;background:#fffdfa}
+.caf-solucion{background:#edf6ef;border:1px solid #d0ead8;color:#315c3d;border-radius:12px;padding:12px;margin:12px 0}
+.caf-historial-ticket{margin:12px 0 0;padding-left:25px;color:#806e60;font-size:12px;line-height:1.8}
+@media(max-width:980px){.caf-tickets{grid-template-columns:1fr}}
+@media(max-width:600px){.caf-resumen-aviso{grid-template-columns:1fr 1fr}}
+
+/* PASO 77: armoniza las áreas de administración sin alterar formularios ni lógica */
+.caf-op{max-width:1740px;padding-top:30px}
+.caf-cabecera h1{letter-spacing:-.8px;font-size:clamp(25px,3vw,38px);font-weight:850}
+.caf-tarjeta,.caf-metrica{border-color:#e7d9cc;border-radius:19px;box-shadow:0 10px 30px #52311609}
+.caf-metrica strong{letter-spacing:-.5px}
+.caf-btn,.caf-mini{border-radius:11px;transition:background .16s,transform .16s}
+.caf-btn:not(:disabled):hover{background:#694731;transform:translateY(-1px)}
+.caf-mini:hover{background:#f6eee4}
+.caf-fila{border-color:#f0e6dc}
+.caf-op input:focus-visible,.caf-op select:focus-visible,.caf-op textarea:focus-visible,.caf-op button:focus-visible{outline:3px solid #c49465;outline-offset:2px}
+.caf-tarjeta table th{background:#f5eae0;text-transform:uppercase;letter-spacing:.5px;font-size:10px}
+.caf-tarjeta table tbody tr:nth-child(even){background:#fffcf9}
+.caf-tarjeta table tbody tr:hover{background:#f6ede3}

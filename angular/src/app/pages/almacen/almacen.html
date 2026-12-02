@@ -1,0 +1,71 @@
+<div class="almacen-pagina">
+  <header class="almacen-barra"><div class="almacen-wrap barra-int">
+    <a routerLink="/" aria-label="Volver al menú"><img src="/imagenes/logo.png" alt="CAFORIA" class="almacen-logo" /></a>
+    <div class="barra-acciones"><span>{{ auth.usuario()?.nombre }} · Almacén</span>
+      @if(auth.tieneRol('admin')){<a routerLink="/gestion">Administración</a>}
+      <button type="button" class="boton secundario" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div></header>
+  <main class="almacen-wrap cuerpo">
+    <div class="almacen-encabezado"><div><p class="almacen-etiqueta">CAFORIA · OPERACIÓN</p><h1>Almacén</h1>
+      <p class="subtitulo">Avisos de Cocina, existencias y reposición de insumos.</p></div>
+      <button class="boton" (click)="actualizar()" [disabled]="cargando">{{cargando?'Actualizando...':'Actualizar Almacén'}}</button>
+    </div>
+    @if(error){<div class="mensaje error" role="alert">{{error}}</div>}
+    @if(mensaje){<div class="mensaje exito" role="status">{{mensaje}}</div>}
+
+    <div class="resumen">
+      <div><b>{{pendientes.length}}</b><span>🔔 Avisos pendientes</span></div>
+      <div><b>{{bajoMinimo.length}}</b><span>▤ Insumos bajo el mínimo</span></div>
+      <div><b>{{atendidas.length}}</b><span>✓ Avisos atendidos</span></div>
+    </div>
+
+    <nav class="atajos" aria-label="Apartados de Almacén">
+      <a routerLink="/gestion/inventario">Inventario y movimientos</a>
+      <a routerLink="/gestion/compras">Compras y recepción</a>
+      <a routerLink="/gestion/proveedores">Proveedores</a>
+      <button type="button" (click)="consultarRecetas()">Fichas de recetas</button>
+    </nav>
+
+    <section class="seccion" aria-labelledby="titulo-avisos">
+      <div class="seccion-encabezado"><div><h2 id="titulo-avisos">🔔 Avisos de Cocina a Almacén</h2>
+        <p class="subtitulo">Ordenados por prioridad. El registro se consulta de la tabla <code>incidencias</code> de MySQL.</p></div>
+        <span class="contador">{{pendientes.length}} pendientes</span>
+      </div>
+      <div class="lista-avisos">
+        @for(a of pendientes;track a.id){
+          <article class="tarjeta-aviso" [class.aviso-urgente]="a.prioridad==='urgente'">
+            <div class="aviso-arriba"><strong>#{{a.id}} · {{a.insumo||'Aviso general'}}</strong>
+              <span class="prioridad" [class.urgente]="a.prioridad==='urgente'">{{a.prioridad}}</span></div>
+            <p>{{a.detalle}}</p>
+            <div class="aviso-pie"><small>{{a.creado_en|date:'short'}} · {{a.estado}}</small>
+              <button type="button" class="boton" (click)="atender(a)" [disabled]="procesandoId!==0">{{procesandoId===a.id?'Guardando...':'Marcar atendido'}}</button>
+            </div>
+          </article>
+        } @empty {<div class="vacio">No hay avisos pendientes de Cocina. Los nuevos reportes aparecerán aquí al pulsar Actualizar.</div>}
+      </div>
+      <button type="button" class="enlace-historial" (click)="verHistorial=!verHistorial">
+        {{verHistorial?'Ocultar':'Mostrar'}} avisos atendidos ({{atendidas.length}})
+      </button>
+      @if(verHistorial){<div class="lista-avisos historial">
+        @for(a of atendidas;track a.id){<article class="tarjeta-aviso"><div class="aviso-arriba"><strong>#{{a.id}} · {{a.insumo||'Aviso general'}}</strong><span class="estado-atendido">Atendido</span></div><p>{{a.detalle}}</p><small>{{a.creado_en|date:'short'}}</small></article>}
+      </div>}
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-stock">
+      <div class="seccion-encabezado"><div><h2 id="titulo-stock">Insumos que requieren atención</h2><p class="subtitulo">Las existencias solo cambian mediante entradas, compras recibidas o consumos registrados.</p></div>
+        <a class="boton secundario" routerLink="/gestion/inventario">Gestionar inventario</a></div>
+      <div class="tabla-scroll"><table><thead><tr><th>Insumo</th><th>Existencia</th><th>Mínimo</th><th>Situación</th></tr></thead><tbody>
+      @for(i of bajoMinimo;track i.id){<tr><td>{{i.nombre}}</td><td>{{i.existencia}} {{i.unidad}}</td><td>{{i.minimo}} {{i.unidad}}</td><td><span class="prioridad urgente">Stock bajo</span></td></tr>}
+      @empty{<tr><td colspan="4">No hay insumos en nivel mínimo.</td></tr>}
+      </tbody></table></div>
+    </section>
+
+    @if(recetasAbiertas){<section class="seccion"><h2>Fichas de recetas (consulta)</h2>
+      <p class="subtitulo">Recetas tomadas desde Flask y MySQL, sin permisos de edición para Almacén.</p>
+      <div class="recetas-grid">@for(p of recetas;track p.id){<article class="tarjeta-aviso"><h3>{{p.nombre}}</h3><small>{{p.categoria}}</small>
+        <div class="lineas">@for(l of p.receta;track l.insumo_id){<div>{{l.nombre}} <b>{{l.cantidad}} {{l.unidad}}</b></div>}</div>
+      </article>}</div>
+    </section>}
+  </main>
+</div>

@@ -1,0 +1,33 @@
+<div class="caf-pagina">
+  <header class="caf-top"><a routerLink="/"><img src="/imagenes/logo.png" alt="CAFORIA"></a><nav><a routerLink="/">Menú</a><a routerLink="/pedidos">Mis pedidos</a><a routerLink="/sellos">Mis sellos</a></nav></header>
+  <main class="caf-contenido"><span class="caf-etiqueta">CAFORIA · PERFIL</span><h1>Mi cuenta</h1><p class="caf-sub">Consulta y actualiza tus datos de contacto para tus pedidos de recogida.</p>
+    @if(error){<p class="caf-error" role="alert">{{error}}</p>}
+    @if(aviso){<p class="caf-exito" role="status">{{aviso}}</p>}
+    <section class="caf-tarjeta">
+      <h2>Información personal</h2>
+      <form (ngSubmit)="guardar()">
+        <label for="cuenta-nombre">Nombre completo</label><input id="cuenta-nombre" name="nombre" type="text" minlength="2" maxlength="120" [(ngModel)]="nombre" required>
+        <label for="cuenta-correo">Correo electrónico</label><input id="cuenta-correo" type="email" [value]="perfil?.correo||''" disabled><small>El correo de acceso permanece sin cambios.</small>
+        <label for="cuenta-telefono">Teléfono de contacto</label><input id="cuenta-telefono" name="telefono" type="tel" placeholder="10 dígitos" maxlength="20" [(ngModel)]="telefono">
+        <button type="submit" [disabled]="guardando || cargando">{{guardando?'Guardando...':'Guardar cambios'}}</button>
+      </form>
+      <p class="caf-nota">Tus datos se guardan en tu cuenta de CAFORIA, protegida mediante JWT. No introduzcas información bancaria.</p>
+    </section>
+    <section class="caf-tarjeta" aria-labelledby="titulo-clave">
+      <h2 id="titulo-clave">Cambiar contraseña</h2>
+      <p class="caf-sub">Por seguridad, confirma tu contraseña actual antes de establecer otra.</p>
+      @if(errorPassword){<p class="caf-error" role="alert">{{errorPassword}}</p>}
+      @if(avisoPassword){<p class="caf-exito" role="status">{{avisoPassword}}</p>}
+      <form (ngSubmit)="cambiarPassword()">
+        <label for="password-actual">Contraseña actual</label>
+        <input id="password-actual" name="actualPassword" type="password" autocomplete="current-password" [(ngModel)]="actualPassword" required>
+        <label for="password-nueva">Nueva contraseña</label>
+        <input id="password-nueva" name="nuevaPassword" type="password" autocomplete="new-password" minlength="10" [(ngModel)]="nuevaPassword" required>
+        <label for="password-repetir">Confirmar contraseña nueva</label>
+        <input id="password-repetir" name="repetirPassword" type="password" autocomplete="new-password" minlength="10" [(ngModel)]="repetirPassword" required>
+        <small>Usa al menos 10 caracteres, incluyendo letras y números.</small>
+        <button type="submit" [disabled]="cambiandoPassword">{{cambiandoPassword?'Guardando...':'Cambiar contraseña'}}</button>
+      </form>
+    </section>
+  </main>
+</div>

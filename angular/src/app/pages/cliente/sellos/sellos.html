@@ -1,0 +1,35 @@
+<div class="caf-pagina">
+  <header class="caf-top"><a routerLink="/"><img src="/imagenes/logo.png" alt="CAFORIA"></a><nav><a routerLink="/">Menú</a><a routerLink="/pedidos">Mis pedidos</a><a routerLink="/cuenta">Mi cuenta</a></nav></header>
+  <main class="caf-contenido">
+    <span class="caf-etiqueta">CAFORIA · CLIENTES</span><h1>Mis sellos</h1>
+    <p class="caf-sub">Cada pedido pagado y entregado suma un sello. Reúne nueve y canjea una bebida gratis en tu décimo pedido.</p>
+    @if (error) {<p role="alert" class="caf-error">{{error}}</p>}
+    <div class="caf-dos">
+      <section class="caf-tarjeta">
+        <span class="caf-etiqueta">TARJETA DIGITAL</span>
+        <h2>Tu tarjeta de recompensas</h2>
+        <div class="caf-resumen-sellos" aria-label="Resumen de sellos">
+          <div class="caf-indicador"><small>Disponibles</small><strong>{{actuales}}</strong></div>
+          <div class="caf-indicador"><small>Ganados históricamente</small><strong>{{ganados}}</strong></div>
+          <div class="caf-indicador"><small>Canjeados</small><strong>{{sellosCanjeados}}</strong></div>
+          <div class="caf-indicador"><small>Bebidas gratis recibidas</small><strong>{{canjes}}</strong></div>
+        </div>
+        <p class="caf-nota">Pedidos entregados: <strong>{{entregados}}</strong></p>
+        <p class="caf-sub"><b>{{recompensaDisponible ? 9 : avance}} de 9 sellos</b> en la tarjeta para tu próxima bebida gratis.</p>
+        <div class="caf-sellos">
+          @for (completo of casillas; track $index) {<div class="caf-sello" [class.completo]="completo" [attr.aria-label]="completo?'Sello obtenido':'Sello pendiente'">☕</div>}
+        </div>
+        @if (recompensaDisponible) {<p class="caf-exito">¡Ya puedes canjear nueve sellos por una bebida en tu siguiente pedido!</p>}
+        @else {<p class="caf-sub">Te faltan <b>{{faltantes}}</b> sellos para tu próxima bebida de cortesía.</p>}
+        <p class="caf-nota">Se acredita un sello por pedido pagado y entregado (no por artículo). Si utilizas nueve sellos en el décimo pedido, este canje no genera un sello adicional. Los sellos canjeados se conservan en el historial.</p>
+        <a routerLink="/" class="caf-boton">Ir al menú</a>
+      </section>
+      <section class="caf-tarjeta">
+        <div class="caf-fila"><h2>Historial de sellos</h2><button (click)="actualizar()" [disabled]="cargando">Actualizar</button></div>
+        @for (m of datos?.movimientos || []; track m.id) {
+          <div class="caf-movimiento"><div><b>{{m.tipo === 'canje'?'Recompensa canjeada':m.tipo === 'reversion'?'Reversión de canje':'Sello por pedido entregado'}}</b><small>Pedido #{{m.pedido_id}} · {{m.creado_en | date:'short'}}</small></div><strong [class.negativo]="m.cantidad<0">{{m.cantidad>0?'+':''}}{{m.cantidad}}</strong></div>
+        } @empty {<p class="caf-sub">Todavía no tienes movimientos. Los sellos aparecerán aquí cuando recibas un pedido elegible.</p>}
+      </section>
+    </div>
+  </main>
+</div>

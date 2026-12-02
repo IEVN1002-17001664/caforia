@@ -1,0 +1,31 @@
+# Credenciales
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Angular
+node_modules/
+.angular/
+dist/
+
+# Respaldos y bases de datos
+*.sql
+*.bak
+*.zip
+
+# Editor y sistema
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Archivos de auditoría y datos de prueba
+flask/*.csv
+flask/v13_seed.json
+angular/resumen_proyecto.txt
+angular/todo_angular.txt

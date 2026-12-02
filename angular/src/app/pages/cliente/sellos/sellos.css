@@ -1,0 +1,33 @@
+:host {display:block;color:#34231b;font-family:inherit}.caf-pagina{min-height:100vh;background:#faf6ef}.caf-top{background:#fffdf9;border-bottom:1px solid #ead9c7;padding:16px max(20px,7vw);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.caf-top img{width:116px;height:65px;object-fit:contain}.caf-top nav{display:flex;gap:16px;flex-wrap:wrap}.caf-top a{color:#3b2a20;text-decoration:none;font-weight:700}.caf-contenido{max-width:1130px;margin:auto;padding:40px 24px}.caf-etiqueta{font-size:11px;color:#ad7e52;letter-spacing:.14em;font-weight:800}.caf-contenido h1{font-size:clamp(32px,4vw,46px);font-weight:900;margin:12px 0}.caf-sub{color:#897667;line-height:1.65;font-size:14px}.caf-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:30px}.caf-tarjeta{border:1px solid #ead9c7;border-radius:22px;background:#fffefa;padding:25px;box-shadow:0 12px 30px #3924190b}.caf-tarjeta h2{font-size:21px;font-weight:850;margin:10px 0 18px}.caf-sellos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.caf-sello{min-height:72px;border-radius:16px;border:1px dashed #d7c6b5;color:#d0b9a8;background:#faf6f0;display:grid;place-items:center;font-size:28px}.caf-sello.completo{color:#fff;background:#63402c;border-style:solid}.caf-boton{display:inline-block;background:#3e2b21;color:white;padding:12px 20px;border-radius:13px;font-weight:750;margin-top:20px;text-decoration:none}.caf-nota{color:#998474;font-size:12px;line-height:1.6;margin-top:15px}.caf-exito{color:#257244;font-weight:700}.caf-fila{display:flex;justify-content:space-between;align-items:center;gap:12px}.caf-fila button{border:1px solid #d8c2ae;border-radius:10px;padding:8px 12px}.caf-movimiento{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #eee0d2;gap:14px}.caf-movimiento small{display:block;color:#8d7968;margin-top:5px}.caf-movimiento strong{color:#217447}.caf-movimiento strong.negativo{color:#a14d45}.caf-error{background:#fff0eb;color:#a23a33;padding:14px;border-radius:10px;margin:10px 0}
+
+/* PASO 71: diseño compacto de tarjeta digital y libreta */
+.caf-sellos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:440px;margin:18px auto}
+.caf-sello{min-height:68px;border:1px dashed #decab7;border-radius:14px;background:#faf5ee;display:flex;align-items:center;justify-content:center;font-size:26px;transition:background .15s,border-color .15s}
+.caf-sello.completo{background:#5b3d2b;border:1px solid #5b3d2b;box-shadow:0 4px 15px #3c281a1b;color:#fff}
+.caf-tarjeta h2{letter-spacing:-.025em}
+.caf-movimiento{padding:10px 0;gap:12px;font-size:12px}
+.caf-movimiento small{font-size:10px}
+.caf-fila{gap:14px}
+.caf-fila h2{margin:0}
+@media(max-width:600px){.caf-sellos{gap:7px}.caf-sello{min-height:55px;font-size:22px}}
+
+/* PASO 77: tarjeta de fidelidad y movimientos más definidos */
+.caf-contenido h1{letter-spacing:-1px}
+.caf-dos{align-items:start;gap:19px}.caf-tarjeta{border-radius:23px;box-shadow:0 16px 38px #5534180e;padding:clamp(18px,2.6vw,29px)}
+.caf-tarjeta:first-child{background:radial-gradient(circle at 98% 6%,#ead1b25a,transparent 35%),#fffefa}
+.caf-sello{border-radius:17px;aspect-ratio:1.9;background:#fcf7f1}
+.caf-sello.completo{background:linear-gradient(145deg,#805638,#3c291e);box-shadow:0 7px 19px #3e281e30}
+.caf-movimiento{padding:12px 4px}.caf-movimiento strong{font-size:16px}
+.caf-tarjeta h2{font-size:19px}.caf-top a:hover{text-decoration:underline;text-underline-offset:4px}
+.caf-fila button{border-radius:11px;background:#fffdfa;cursor:pointer}.caf-fila button:hover{background:#f4e9db}
+.caf-boton{background:#3c2921}.caf-boton:hover{background:#6c4d36}
+
+/* PASO 80 · indicadores de progreso e histórico de canjes */
+.caf-resumen-sellos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 17px}
+.caf-indicador{background:#f7efe6;border:1px solid #ead9c7;padding:14px;border-radius:14px;min-width:0}
+.caf-indicador small{display:block;color:#876d58;font-size:11px;line-height:1.35}
+.caf-indicador strong{display:block;font-size:clamp(22px,3vw,28px);font-weight:900;color:#34251b;font-variant-numeric:tabular-nums;line-height:1.4}
+@media(max-width:440px){.caf-resumen-sellos{gap:7px}.caf-indicador{padding:10px}}
+
+/* PASO 85 · Navegación visible al desplazarse. */
+.caf-top{position:sticky;top:0;z-index:70;box-shadow:0 4px 16px #4b2c130d}

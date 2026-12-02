@@ -1,0 +1,118 @@
+:host { display: block; }
+.pedidos-pagina { min-height: 100vh; background: #faf6ef; color: #31231b; font-family: inherit; }
+.pedidos-contenedor { width: min(100% - 32px, 1180px); margin-inline: auto; }
+.pedidos-encabezado { background: #fffdfa; border-bottom: 1px solid #ead8c8; }
+.encabezado-interior { min-height: 94px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.marca img { width: 135px; max-height: 75px; object-fit: contain; }
+.acciones-cabecera { display: flex; flex-wrap: wrap; gap: 10px; }
+.boton-claro, .boton-marron { border-radius: 12px; padding: 12px 17px; font-size: 13px; font-weight: 750; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.boton-claro { border: 1px solid #e7d4c1; background: #fffdfa; color: #483020; }
+.boton-claro:hover { background: #f7eadd; }
+.boton-marron { background: #37261e; color: white; border: 1px solid #37261e; }
+.boton-marron:hover { background: #62412f; }
+.boton-marron:disabled { opacity: .55; cursor: not-allowed; }
+.pedidos-cuerpo { padding-top: 38px; padding-bottom: 62px; }
+.titular { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 35px; }
+.sobretitulo { color: #b68052; font-size: 11px; font-weight: 850; letter-spacing: .19em; margin: 0 0 9px; }
+.titular h1 { font-size: clamp(28px,4vw,40px); line-height: 1.2; font-weight: 850; margin: 0 0 10px; }
+.subtitulo { color: #86776a; font-size: 13px; line-height: 1.7; }
+.seccion-pedidos { margin-top: 28px; }
+.encabezado-seccion { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+.encabezado-seccion h2 { font-size: 21px; font-weight: 850; }
+.contador { background: #f1e5d8; border-radius: 30px; padding: 7px 12px; font-size: 11px; color: #825633; font-weight: 750; }
+.tarjeta-pedido, .tarjeta-historial, .estado-vacio { background: #fffefa; border: 1px solid #eadbc9; border-radius: 20px; box-shadow: 0 7px 22px #3c28130a; }
+.tarjeta-pedido { padding: 24px; margin-bottom: 17px; }
+.cabecera-pedido { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.folio { font-weight: 850; font-size: 16px; overflow-wrap: anywhere; }
+.fecha { color: #8b7b6e; font-size: 11px; margin-top: 6px; }
+.estado { border-radius: 99px; background: #f6e8d5; color: #946226; display: inline-flex; padding: 7px 12px; font-size: 11px; font-weight: 800; line-height: 1.4; }
+.estado-preparando { background: #e6edfa; color: #365c97; }
+.estado-listo { background: #e3f3e7; color: #27704c; }
+.estado-pendiente { background: #fff0d7; color: #965b20; }
+.linea-tiempo { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 22px 0; }
+.paso { border: 1px solid #eadccc; border-radius: 12px; padding: 10px; background: #fbf6ef; color: #9f9083; font-size: 11px; display: flex; align-items: center; gap: 8px; }
+.circulo { display: inline-grid; place-items: center; width: 23px; height: 23px; flex-shrink: 0; border: 1px solid #d7c7b7; border-radius: 99px; font-size: 11px; }
+.paso-completado { color: #5c3b25; background: #f1e3d2; border-color: #d7baa1; font-weight: 750; }
+.paso-completado .circulo { background: #6b4931; border-color: #6b4931; color: white; }
+.detalle-contenido { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(240px,.8fr); gap: 20px; align-items: start; }
+.detalle, .panel-qr { background: #fffefa; border: 1px solid #ecdfd0; border-radius: 16px; padding: 20px; }
+.detalle h3, .panel-qr h3 { font-size: 15px; font-weight: 800; margin: 0 0 14px; }
+.linea-producto { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; padding: 10px 0; border-bottom: 1px solid #eee4da; }
+.linea-producto span:last-child { white-space: nowrap; }
+.total-pedido { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 17px 0; }
+.total-pedido strong { font-size: 19px; }
+.detalle-secundario { font-size: 11px; color: #8d7868; line-height: 1.7; }
+.panel-qr { background: #fcf5eb; text-align: center; }
+.texto-qr { color: #846c55; font-size: 12px; line-height: 1.6; max-width: 320px; margin: 0 auto 14px; }
+.imagen-qr { display: block; height: 180px; width: 180px; object-fit: contain; margin: 0 auto 14px; border-radius: 8px; background: white; padding: 5px; }
+.etiqueta-codigo { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #937761; margin-bottom: 6px; }
+.codigo-recoleccion { display: block; font-size: 10px; background: #f3e6d7; border: 1px dashed #d9b99b; border-radius: 7px; padding: 9px; overflow-wrap: anywhere; word-break: break-word; user-select: all; }
+.aviso-espera, .aviso-error, .aviso-sin-activos { font-size: 12px; line-height: 1.7; padding: 14px; border-radius: 12px; }
+.aviso-espera { background: #fff0d9; color: #795629; margin: 17px 0; }
+.aviso-error { background: #ffedeb; color: #9a3938; margin-bottom: 15px; }
+.aviso-sin-activos { border: 1px dashed #decbba; background: #fffaf4; color: #7b695b; }
+.estado-vacio { padding: 65px 20px; text-align: center; }
+.icono-vacio { font-size: 43px; margin-bottom: 12px; }
+.estado-vacio h2 { font-size: 22px; font-weight: 850; margin: 0 0 10px; }
+.estado-vacio p { font-size: 13px; color: #806c59; margin: 0 0 22px; }
+.tarjeta-historial { padding: 18px 24px; display: flex; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
+.lineas-historial { font-size: 12px; color: #725f50; line-height: 1.8; margin-top: 13px; }
+.resumen-historial { display: flex; flex-direction: column; align-items: end; gap: 8px; white-space: nowrap; }
+.resumen-historial strong { font-size: 16px; }
+.resumen-historial small { font-size: 10px; color: #998675; }
+.pie-aviso { border-top: 1px solid #eadccc; color: #967f6c; font-size: 11px; line-height: 1.8; margin-top: 35px; padding-top: 15px; }
+@media (max-width: 780px) { .detalle-contenido { grid-template-columns: 1fr; } .linea-tiempo { grid-template-columns: repeat(2,minmax(0,1fr)); } .tarjeta-historial { flex-direction: column; } .resumen-historial { align-items: start; } }
+@media (max-width: 460px) { .encabezado-interior { min-height: 80px; } .marca img { width: 95px; } .boton-claro,.boton-marron { font-size: 11px; padding: 10px 12px; } .tarjeta-pedido { padding: 16px; } .linea-tiempo { gap: 6px; } .paso { font-size: 9px; padding: 7px; gap: 5px; } .circulo { width: 18px; height: 18px; font-size: 9px; } }
+
+/* PASO 63 · Clave corta alternativa al QR */
+.clave-fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 7px 0 12px; }
+.clave-recoleccion { display: inline-block; padding: 11px 16px; font-size: clamp(21px, 4vw, 28px); letter-spacing: .12em; font-weight: 850; color: #36231b; background: white; border-radius: 12px; border: 1px solid #d8b89e; user-select: all; font-family: ui-monospace, Consolas, monospace; }
+.copiar-clave { background: #3b291f; border-color: #3b291f; color: white; }
+.copiar-clave:hover { background: #62412f; }
+.ayuda-clave { margin-top: 9px; }
+
+.form-resena{display:flex;flex-direction:column;gap:8px;max-width:270px;margin-top:14px;white-space:normal}.form-resena label{display:flex;flex-direction:column;gap:5px;font-size:11px}.form-resena input,.form-resena select,.form-resena textarea{border:1px solid #dfc7b1;border-radius:9px;padding:9px;background:#fff;color:#31231b;font-size:12px}.form-resena textarea{min-height:65px;resize:vertical}
+
+/* PASO 71: historial y reseñas compactas, sin cajas gigantes */
+.tarjeta-historial{align-items:flex-start;display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,320px);gap:14px;padding:15px 18px}
+.tarjeta-historial .lineas-historial{margin-top:6px;line-height:1.45}
+.tarjeta-historial .resumen-historial{align-items:flex-end;max-width:100%;gap:5px;white-space:normal}
+.tarjeta-historial .form-resena{background:#fbf5ed;border:1px solid #ead8c7;padding:12px;border-radius:12px;max-width:320px;width:100%;margin-top:8px;gap:8px}
+.tarjeta-historial .form-resena textarea{min-height:58px;max-height:130px;width:100%;padding:8px}
+.tarjeta-historial .form-resena select{width:100%;padding:8px}
+.tarjeta-historial .form-resena .boton-marron{width:100%;min-height:36px;padding:8px 12px}
+.tarjeta-historial .folio{font-size:14px}
+@media(max-width:800px){.tarjeta-historial{grid-template-columns:1fr}.tarjeta-historial .resumen-historial{align-items:stretch}.tarjeta-historial .form-resena{max-width:100%}}
+
+/* PASO 77: refinamiento transversal del historial sin modificar pedidos/QR */
+:host{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #c59569;outline-offset:2px}
+article{transition:box-shadow .17s}
+article:hover{box-shadow:0 12px 28px #4d311115}
+
+/* PASO 80 · secciones independientes con contadores */
+.pestanas-pedidos{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 18px;border-bottom:1px solid #e5d4c1;padding-bottom:14px}
+.pestanas-pedidos button{border:1px solid #e4d1bb;border-radius:13px;background:#fffefa;color:#604839;padding:12px 15px;font-weight:800;cursor:pointer;display:inline-flex;gap:9px;align-items:center}
+.pestanas-pedidos button span{font-size:11px;padding:4px 8px;border-radius:20px;background:#f4e5d6;color:#79553a;font-variant-numeric:tabular-nums}
+.pestanas-pedidos button.seleccionada{color:white;background:#3a261e;border-color:#3a261e;box-shadow:0 6px 15px #3a261e22}
+.pestanas-pedidos button.seleccionada span{color:#39251c;background:#f3e4d4}
+.pestanas-pedidos button:hover:not(.seleccionada){background:#f8eddf}
+.pestanas-pedidos button:focus-visible{outline:3px solid #bd8856;outline-offset:2px}
+.tarjeta-cancelada{border-left:4px solid #bc9a84}
+.estado-cancelado{color:#8a4b45;background:#fae7e4}
+.resumen-fidelidad{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0;color:#4a3023;font-size:13px}
+.resumen-fidelidad span{background:#f5ece2;border-radius:9px;padding:7px 11px}
+@media(max-width:480px){.pestanas-pedidos button{flex:1;justify-content:center;padding:10px 8px;font-size:11px}}
+
+
+/* PASO 81 corregido: filtros de opinión en Mis pedidos del cliente */
+.descripcion-filtro-opiniones{font-size:12px;line-height:1.6;color:#876d5d;margin:0 0 16px}
+.aviso-consulta-resenas{margin-bottom:16px}
+.etiqueta-opinion-registrada{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;color:#28734c;background:#e9f5ec;font-size:11px;font-weight:800;white-space:normal}
+.resena-publicada{text-align:left;white-space:normal;background:#f8f2eb;border:1px solid #e7d4c1;border-radius:12px;padding:12px;width:min(100%,340px);margin-top:5px}
+.resena-publicada strong{font-size:13px;color:#8b5725}
+.resena-publicada p{font-size:12px;line-height:1.55;color:#594739;overflow-wrap:anywhere;margin-top:5px}
+@media(max-width:540px){.pestanas-pedidos{gap:6px}.pestanas-pedidos button{flex:1 1 135px}}
+
+/* PASO 85 · Navegación visible al desplazarse. */
+.caf-top{position:sticky;top:0;z-index:70;box-shadow:0 4px 16px #4b2c130d}
