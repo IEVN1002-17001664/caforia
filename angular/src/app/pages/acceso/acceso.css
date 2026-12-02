@@ -152,6 +152,8 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 750;
+  text-align: center;
+text-decoration: none;
 }
 
 .caforia-error,

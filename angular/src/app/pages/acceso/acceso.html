@@ -165,10 +165,19 @@
           class="caforia-boton-secundario"
           (click)="cambiarModo()"
         >
+
+        
           {{ registrar
             ? 'Ya tengo una cuenta'
             : '¿No tienes cuenta? Regístrate' }}
         </button>
+
+        <a
+  routerLink="/"
+  class="caforia-boton-secundario"
+>
+  ← Volver al menú
+</a>
 
         <p class="caforia-ayuda">
           Las cuentas de personal y administración
